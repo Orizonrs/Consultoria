@@ -45,6 +45,8 @@ window.__ccAuthReady = async function () {
     const cargoSalvo = localStorage.getItem('ex_cc_cargo_exibicao');
     if (nomeEl)  nomeEl.textContent  = nomeSalvo  || user.user_metadata?.nome || user.email.split('@')[0];
     if (emailEl) emailEl.textContent = cargoSalvo || user.email;
+    const avaEl = document.getElementById('user-ava');
+    if (avaEl && nomeEl) avaEl.textContent = (nomeEl.textContent || '?').trim().charAt(0).toUpperCase();
 
     // ── Logout global ──
     window.ccLogout = async () => {

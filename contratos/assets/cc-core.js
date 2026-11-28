@@ -419,10 +419,4 @@ function _navInit() {
     });
   });
 
-  const el = document.getElementById('tb-date');
-  if (el) {
-    const upd = () => el.textContent = new Date().toLocaleDateString('pt-BR',
-      { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
-    upd(); setInterval(upd, 60000);
-  }
 }
