@@ -600,11 +600,6 @@ function DP_nav_init() {
   document.querySelectorAll('.overlay').forEach(o => {
     o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
   });
-  const tbDate = document.getElementById('tb-date');
-  if (tbDate) {
-    const update = () => tbDate.textContent = new Date().toLocaleDateString('pt-BR', { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
-    update(); setInterval(update, 60000);
-  }
 }
 
 if (document.readyState === 'loading') {

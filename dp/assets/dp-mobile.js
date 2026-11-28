@@ -149,17 +149,6 @@
   }
 
   /* ══════════════════════════════
-     6. DATA NA TOPBAR
-  ══════════════════════════════ */
-  function renderDate() {
-    const el = document.getElementById('tb-date');
-    if (!el) return;
-    el.textContent = new Date().toLocaleDateString('pt-BR', {
-      day: '2-digit', month: 'short', year: 'numeric'
-    });
-  }
-
-  /* ══════════════════════════════
      7. ITEM ATIVO NA SIDEBAR
   ══════════════════════════════ */
   function markActiveSidebarItem() {
@@ -219,7 +208,6 @@
     bindSwipeGesture();
     bindResize();
     markActiveSidebarItem();
-    renderDate();
   }
 
   if (document.readyState === 'loading') {
