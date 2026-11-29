@@ -13,11 +13,11 @@
 <title>Novo Documento — Orizon Consultoria e Gestão</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap"/>
-<link rel="stylesheet" href="assets/cr-core.css?v=20261128d"/>
+<link rel="stylesheet" href="assets/cr-core.css?v=20261129b"/>
 <style>
 /* ── Tipo selector ── */
 .tipo-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: .55rem; margin-bottom: 1.2rem;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: .55rem; margin-bottom: 1.2rem;
 }
 .tipo-item {
   display: flex; flex-direction: column; align-items: center; gap: .38rem;
@@ -98,7 +98,7 @@
   .split-wrap { grid-template-columns: 1fr; }
 }
 </style>
-<script src="assets/cr-brand.js?v=20261128d"></script>
+<script src="assets/cr-brand.js?v=20261129b"></script>
 </head>
 <body>
 <div class="app">
@@ -152,6 +152,16 @@
         <div class="tipo-ico" style="background:rgba(52,152,219,.12);border:1px solid rgba(52,152,219,.22)">🏖️</div>
         <div class="tipo-nome">Recesso</div>
         <div class="tipo-desc">30 dias (1 ano ou mais) — Lei 11.788</div>
+      </div>
+      <div class="tipo-item" id="btn-carta_abertura_conta" onclick="setTipo('carta_abertura_conta')">
+        <div class="tipo-ico" style="background:rgba(68,136,255,.12);border:1px solid rgba(68,136,255,.22)">🏦</div>
+        <div class="tipo-nome">Abertura de Conta</div>
+        <div class="tipo-desc">Carta ao banco + TXT de remessa</div>
+      </div>
+      <div class="tipo-item" id="btn-carta_atestado" onclick="setTipo('carta_atestado')">
+        <div class="tipo-ico" style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.22)">📝</div>
+        <div class="tipo-nome">Atestado</div>
+        <div class="tipo-desc">Vínculo, conclusão, comparecimento, horas</div>
       </div>
       <div class="tipo-item" id="btn-tce" onclick="setTipo('tce')">
         <div class="tipo-ico" style="background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.22)">📄</div>
@@ -218,6 +228,96 @@
           </div>
         </div>
 
+        <!-- ABERTURA DE CONTA: banco + titular + lote -->
+        <div class="card" data-step="2" id="bloco-ac-banco" style="display:none">
+          <div class="card-label">Banco e conta</div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="fl">Banco <span class="req">*</span></label>
+              <select class="fi" id="ac_banco" onchange="acBancoMudou()"></select>
+            </div>
+            <div class="form-group" id="ac_banco_outro_wrap" style="display:none">
+              <label class="fl">Nome do banco</label>
+              <input class="fi" id="ac_banco_outro" placeholder="Ex: Banco Tal S.A." oninput="schedulePreview()"/>
+            </div>
+            <div class="form-group">
+              <label class="fl">Agência</label>
+              <input class="fi" id="ac_agencia" placeholder="Ex: 0123" oninput="schedulePreview()"/>
+            </div>
+            <div class="form-group">
+              <label class="fl">Tipo de conta</label>
+              <select class="fi" id="ac_tipo_conta" onchange="acModeloSugerido();schedulePreview()">
+                <option value="Conta Salário">Conta Salário</option>
+                <option value="Conta Corrente">Conta Corrente</option>
+                <option value="Conta Poupança">Conta Poupança</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="fl">Destinatário (gerente / setor)</label>
+              <input class="fi" id="ac_destinatario" placeholder="Ex: Gerência de Pessoa Jurídica" oninput="schedulePreview()"/>
+            </div>
+            <div class="form-group">
+              <label class="fl">Data de admissão / início</label>
+              <input type="date" class="fi" id="ac_admissao" onchange="schedulePreview()"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-step="2" id="bloco-ac-titular" style="display:none">
+          <div class="card-label">Dados do titular para o banco</div>
+          <div class="grid-3">
+            <div class="form-group"><label class="fl">RG</label><input class="fi" id="ac_rg" placeholder="Nº do RG" oninput="schedulePreview()"/></div>
+            <div class="form-group"><label class="fl">Data de nascimento</label><input type="date" class="fi" id="ac_nascimento" onchange="schedulePreview()"/></div>
+            <div class="form-group"><label class="fl">Nome da mãe</label><input class="fi" id="ac_mae" placeholder="Nome completo da mãe" oninput="schedulePreview()"/></div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group"><label class="fl">CEP</label><input class="fi" id="ac_cep" placeholder="00000-000" oninput="schedulePreview()"/></div>
+            <div class="form-group"><label class="fl">Telefone</label><input class="fi" id="ac_telefone" placeholder="(51) 90000-0000" oninput="schedulePreview()"/></div>
+            <div class="form-group"><label class="fl">E-mail</label><input class="fi" id="ac_email" placeholder="nome@email.com" oninput="schedulePreview()"/></div>
+          </div>
+          <div class="form-group">
+            <label class="fl">Remuneração / bolsa (R$)</label>
+            <input type="number" class="fi" id="ac_salario" placeholder="0.00" step="0.01" oninput="schedulePreview()"/>
+            <span class="fi-note">Endereço do titular: use o campo "Endereço do estagiário" acima.</span>
+          </div>
+        </div>
+
+        <div class="card" data-step="2" id="bloco-ac-lote" style="display:none">
+          <div class="card-label">Lote de funcionários (vários de uma vez)</div>
+          <div class="fi-note" style="margin:0 0 .6rem">Banco, agência, empresa e tipo de conta valem para todos. Preencha um funcionário e clique em adicionar, ou cole uma lista abaixo.</div>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem">
+            <button type="button" class="btn btn-primary btn-sm" onclick="loteAdicionar()">➕ Adicionar funcionário atual ao lote</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="loteLimpar()">🗑 Limpar lote</button>
+          </div>
+          <div class="form-group">
+            <label class="fl">Colar lista (do Excel ou CSV, uma pessoa por linha)</label>
+            <textarea class="fi" id="ac_colar" rows="3" placeholder="nome;cpf;rg;nascimento(dd/mm/aaaa);mae;endereco;cep;telefone;email;cargo;salario;admissao(dd/mm/aaaa)"></textarea>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="loteImportar()" style="margin-top:.4rem">📥 Importar lista colada</button>
+          </div>
+          <div id="ac_lote_lista" class="nc-resumo" style="margin-top:.6rem"></div>
+        </div>
+
+        <!-- ATESTADO: dados específicos -->
+        <div class="card" data-step="2" id="bloco-at" style="display:none">
+          <div class="card-label">Dados do atestado</div>
+          <div class="form-group">
+            <label class="fl">Finalidade (para fins de…)</label>
+            <input class="fi" id="at_finalidade" placeholder="Ex: comprovação junto à instituição de ensino" oninput="schedulePreview()"/>
+          </div>
+          <div class="grid-3">
+            <div class="form-group"><label class="fl">Data do comparecimento</label><input type="date" class="fi" id="at_data" onchange="schedulePreview()"/></div>
+            <div class="form-group"><label class="fl">Hora de início</label><input type="time" class="fi" id="at_hi" onchange="schedulePreview()"/></div>
+            <div class="form-group"><label class="fl">Hora de término</label><input type="time" class="fi" id="at_hf" onchange="schedulePreview()"/></div>
+          </div>
+          <div class="form-group">
+            <label class="fl">Total de horas cumpridas</label>
+            <input class="fi" id="at_horas" placeholder="Ex: 480" oninput="schedulePreview()"/>
+            <span class="fi-note">Data/horário valem para o modelo "Comparecimento"; total de horas para o modelo "Frequência". O período usa as datas de início e término do formulário.</span>
+          </div>
+        </div>
+
         <!-- EMPRESA -->
         <div class="card" data-step="2">
           <div class="card-label">Empresa / Unidade Concedente</div>
@@ -238,7 +338,7 @@
         </div>
 
         <!-- PERÍODO -->
-        <div class="card" data-step="2">
+        <div class="card" data-step="2" id="bloco-periodo">
           <div class="card-label">Período de Vigência</div>
           <div class="grid-2">
             <div class="form-group">
@@ -274,7 +374,7 @@
         </div>
 
         <!-- FINANCEIRO -->
-        <div class="card" data-step="2">
+        <div class="card" data-step="2" id="bloco-fin">
           <div class="card-label">Dados Financeiros</div>
           <div class="grid-3">
             <div class="form-group">
@@ -314,7 +414,7 @@
 
         <!-- TCE EXTRA (condicional) -->
         <div class="card" data-step="2" id="bloco-tce" style="display:none">
-          <div class="card-label">Informações adicionais do TCE</div>
+          <div class="card-label">Jornada e seguro (TCE / atestado)</div>
           <div class="grid-2">
             <div class="form-group">
               <label class="fl">Jornada semanal</label>
@@ -338,6 +438,24 @@
           </div>
         </div>
 
+        <!-- ABERTURA DE CONTA: modelo do texto (etapa 3) -->
+        <div class="card" data-step="3" id="bloco-ac-modelo" style="display:none">
+          <div class="card-label">Modelo da carta</div>
+          <div class="form-group">
+            <select class="fi" id="ac_modelo" onchange="acModeloMudou()"></select>
+            <div class="fi-note">Escolha o modelo; o texto abaixo é preenchido sozinho e pode ser editado.</div>
+          </div>
+        </div>
+
+        <!-- ATESTADO: modelo do texto (etapa 3) -->
+        <div class="card" data-step="3" id="bloco-at-modelo" style="display:none">
+          <div class="card-label">Modelo do atestado</div>
+          <div class="form-group">
+            <select class="fi" id="at_modelo" onchange="atModeloMudou()"></select>
+            <div class="fi-note">Escolha o modelo; o texto abaixo é preenchido sozinho e pode ser editado.</div>
+          </div>
+        </div>
+
         <!-- TEXTO (etapa 3): automático e editável -->
         <div class="card" data-step="3" id="bloco-rec-extra">
           <div class="card-label">Texto de destaque <span class="nc-default-tag" id="ncTag"></span></div>
@@ -353,6 +471,51 @@
         <div class="card" data-step="4">
           <div class="card-label">Conferência antes de emitir</div>
           <div class="nc-resumo" id="ncResumo"></div>
+        </div>
+
+        <!-- TXT DE REMESSA (etapa 4) -->
+        <div class="card" data-step="4" id="bloco-txt" style="display:none">
+          <div class="card-label">Arquivo TXT de remessa para o banco</div>
+          <div class="fi-note" style="margin:0 0 .6rem">Gera uma linha por funcionário do lote (ou só o funcionário atual, se o lote estiver vazio). O layout abaixo é <b>editável e salvo por banco</b>: ajuste conforme o manual que o banco enviar.</div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="fl">Formato</label>
+              <select class="fi" id="txt_formato" onchange="txtSalvarLayout()">
+                <option value="fixo">Posição fixa (tamanhos)</option>
+                <option value="delim">Delimitado por separador</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="fl">Separador (se delimitado)</label>
+              <input class="fi" id="txt_sep" value=";" maxlength="3" oninput="txtSalvarLayout()"/>
+            </div>
+            <div class="form-group">
+              <label class="fl">Nome do arquivo</label>
+              <input class="fi" id="txt_nome" value="remessa-abertura-conta" oninput="txtSalvarLayout()"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="fl">Campos (um por linha: <code>campo;tamanho;tipo</code>)</label>
+            <textarea class="fi" id="txt_layout" rows="12" style="font-family:'DM Mono',monospace;font-size:.72rem" oninput="txtSalvarLayout()"></textarea>
+            <div class="fi-note">Tipos: <b>A</b> texto (maiúsculo, sem acento) · <b>N</b> só números · <b>D</b> data · <b>V</b> valor em centavos. Campo fixo literal: <code>=TEXTO;5;A</code>. Campos disponíveis: seq, nome, cpf, rg, nascimento, mae, endereco, cep, telefone, email, cargo, salario, admissao, empresa, cnpj, banco, agencia, tipo_conta.</div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="fl">Cabeçalho (opcional)</label>
+              <input class="fi" id="txt_header" placeholder="Ex: 0{cnpj}{data}" oninput="txtSalvarLayout()"/>
+            </div>
+            <div class="form-group">
+              <label class="fl">Rodapé (opcional)</label>
+              <input class="fi" id="txt_trailer" placeholder="Ex: 9{qtd}" oninput="txtSalvarLayout()"/>
+            </div>
+          </div>
+          <div class="fi-note">Cabeçalho/rodapé aceitam: {empresa} {cnpj} {banco} {agencia} {data} {qtd}. {qtd} sai com 6 dígitos.</div>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem">
+            <button type="button" class="btn btn-primary btn-sm" onclick="txtBaixar()">⬇️ Baixar TXT</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="txtVer()">👁 Ver conteúdo</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="txtRestaurar()">↺ Restaurar layout padrão</button>
+          </div>
+          <pre id="txt_saida" style="display:none;margin-top:.6rem;max-height:240px;overflow:auto;font-size:.68rem;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:.6rem;white-space:pre"></pre>
         </div>
 
         <!-- EMISSÃO -->
@@ -406,11 +569,11 @@
 <div id="toast-ct"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="assets/cr-config.js?v=20261128d"></script>
-<script src="assets/cr-auth.js?v=20261128d"></script>
-<script src="assets/cr-utils.js?v=20261128d"></script>
-<script src="assets/cr-shell.js?v=20261128d"></script>
-<script src="assets/cr-a11y.js?v=20261128d"></script>
+<script src="assets/cr-config.js?v=20261129b"></script>
+<script src="assets/cr-auth.js?v=20261129b"></script>
+<script src="assets/cr-utils.js?v=20261129b"></script>
+<script src="assets/cr-shell.js?v=20261129b"></script>
+<script src="assets/cr-a11y.js?v=20261129b"></script>
 <script>
 let _tipo = 'carta_recomendacao';
 let _etapa = 1, _maxEtapa = 1, _txtEditado = false;
@@ -429,20 +592,28 @@ function setTipo(t) {
     const e = document.getElementById(id);
     if (e) e.style.display = on ? '' : 'none';
   };
+  const ac = t === 'carta_abertura_conta', at = t === 'carta_atestado';
   show('bloco-recesso',     t === 'carta_cancelamento' || t === 'carta_recesso');
-  show('bloco-tce',         t === 'tce');
-  show('bloco-atividades',  t === 'tce' || t === 'carta_cancelamento' || t === 'carta_recesso');
+  show('bloco-tce',         t === 'tce' || at);
+  show('bloco-atividades',  t === 'tce' || t === 'carta_cancelamento' || t === 'carta_recesso' || at);
   show('bloco-rec-extra',   true);
   show('bloco-valor-total', t === 'carta_cancelamento');
-  show('bloco-cargo',       t === 'carta_recomendacao');
-  show('bloco-curso',       t !== 'carta_recomendacao');
-  show('bloco-semestre',    t === 'tce' || t === 'carta_cancelamento' || t === 'carta_recesso');
+  show('bloco-cargo',       t === 'carta_recomendacao' || ac);
+  show('bloco-curso',       t !== 'carta_recomendacao' && !ac);
+  show('bloco-periodo',     !ac);
+  show('bloco-fin',         !ac && !at);
+  show('bloco-ac-banco',    ac); show('bloco-ac-titular', ac); show('bloco-ac-lote', ac);
+  show('bloco-ac-modelo',   ac); show('bloco-txt', ac);
+  show('bloco-at', at); show('bloco-at-modelo', at);
+  show('bloco-semestre',    t === 'tce' || t === 'carta_cancelamento' || t === 'carta_recesso' || at);
 
   const map = {
     carta_recomendacao: ['Início do vínculo','Término do vínculo'],
     carta_cancelamento: ['Mês de referência (início)','Mês de referência (fim)'],
     carta_recesso:      ['Início do contrato','Fim do contrato'],
-    tce:                ['Início do estágio','Fim do estágio']
+    tce:                ['Início do estágio','Fim do estágio'],
+    carta_abertura_conta: ['Início','Fim'],
+    carta_atestado: ['Início do estágio / período','Fim do estágio / período']
   };
   document.getElementById('lbl-ini').textContent = map[t][0];
   document.getElementById('lbl-fim').textContent = map[t][1];
@@ -451,6 +622,8 @@ function setTipo(t) {
     carta_recomendacao: 'Recomendação',
     carta_cancelamento: 'Cancelamento',
     carta_recesso:      'Recesso',
+    carta_abertura_conta: 'Abertura de Conta',
+    carta_atestado: 'Atestado',
     tce:                'TCE'
   };
   document.getElementById('preview-tipo-label').textContent = labels[t];
@@ -466,7 +639,10 @@ function setTipo(t) {
 // Sem modelo (SQL da R38 não rodou ou falha de rede): o texto NÃO editado não é enviado e o documento usa o padrão fixo dele, como antes.
 // Outros tipos: campo vazio = nada é acrescentado; o que for escrito entra como observação final.
 const TEXTO_FIXO_REC = 'Durante o período de estágio, {{nome}} demonstrou comprometimento, responsabilidade e postura profissional exemplar. Apresentou proatividade, facilidade de adaptação às rotinas da empresa e bom relacionamento interpessoal com toda a equipe.';
+function autoTxt() { return _tipo === 'carta_recomendacao' || _tipo === 'carta_abertura_conta' || _tipo === 'carta_atestado'; }
 function textoPadrao() {
+  if (_tipo === 'carta_abertura_conta') return acTexto(acObjForm());
+  if (_tipo === 'carta_atestado') return atTexto(atObjForm());
   if (_tipo !== 'carta_recomendacao') return '';
   return window.modeloTextoPlano(_modeloRec ? _modeloRec.texto : TEXTO_FIXO_REC, { nome: v('nome') }, 'texto_recomendacao', { nome: '[nome]' });
 }
@@ -482,14 +658,14 @@ async function carregarModeloRec() {
   atualizarNotaTexto(); if (typeof atualizarPreview === 'function') atualizarPreview();
 }
 function atualizarNotaTexto() {
-  const rec = _tipo === 'carta_recomendacao';
+  const rec = autoTxt();
   document.getElementById('ncTag').textContent = rec ? (_txtEditado ? '✏️ editado por você' : '⚙️ automático') : '';
-  document.getElementById('ncNota').textContent = rec ? 'Texto gerado automaticamente com o nome informado' + (_modeloRec ? ' (modelo v' + _modeloRec.versao + ')' : '') + '. Edite à vontade; use "Restaurar" para voltar ao padrão.' : 'Opcional. O que você escrever entra como observação final antes da data e das assinaturas.';
+  document.getElementById('ncNota').textContent = rec ? ((_tipo === 'carta_abertura_conta' || _tipo === 'carta_atestado') ? 'Texto gerado a partir do modelo escolhido e dos dados informados. Edite à vontade; use "Restaurar" para voltar ao modelo.' : 'Texto gerado automaticamente com o nome informado' + (_modeloRec ? ' (modelo v' + _modeloRec.versao + ')' : '') + '. Edite à vontade; use "Restaurar" para voltar ao padrão.') : 'Opcional. O que você escrever entra como observação final antes da data e das assinaturas.';
   document.getElementById('ncRestaurar').style.display = rec ? '' : 'none';
 }
 function textoEditado() {
   const ta = document.getElementById('texto_livre');
-  _txtEditado = _tipo === 'carta_recomendacao' ? (ta.value.trim() !== textoPadrao()) : !!ta.value.trim();
+  _txtEditado = autoTxt() ? (ta.value.trim() !== textoPadrao()) : !!ta.value.trim();
   atualizarNotaTexto(); schedulePreview();
 }
 function restaurarTexto() { _txtEditado = false; document.getElementById('texto_livre').value = textoPadrao(); atualizarNotaTexto(); schedulePreview(); }
@@ -497,7 +673,15 @@ function restaurarTexto() { _txtEditado = false; document.getElementById('texto_
 // ── Etapas: 1 Tipo · 2 Dados · 3 Texto · 4 Pré-visualizar e emitir ──
 const ETAPAS = ['Tipo', 'Dados', 'Texto', 'Pré-visualizar e emitir'];
 function validarDados() {
+  const _ac = _tipo === 'carta_abertura_conta';
+  if (_ac) {
+    if (!v('ac_banco')) return 'Escolha o banco.';
+    if (v('ac_banco') === 'outro' && !v('ac_banco_outro')) return 'Informe o nome do banco.';
+    if (_lote.length) return null;
+    if (!v('cpf')) return 'Informe o CPF do titular.';
+  }
   if (!v('nome')) return 'Informe o nome.';
+  if (_tipo === 'carta_atestado' && v('at_modelo') === 'comparecimento' && !v('at_data')) return 'Informe a data do comparecimento.';
   if (_tipo === 'tce') { if (!v('curso')) return 'TCE exige o curso do estudante.'; if (!v('instituicao')) return 'TCE exige a instituição de ensino.'; }
   const i = v('periodo_inicio'), f = v('periodo_fim');
   if (i && f && f < i) return 'O término não pode ser antes do início.';
@@ -522,9 +706,9 @@ function irEtapa(n) {
 }
 function avancar() { irEtapa(_etapa + 1); }
 function resumoFinal() {
-  const d = dadosForm(), L = { carta_recomendacao: 'Carta de Recomendação', carta_cancelamento: 'Carta de Cancelamento', carta_recesso: 'Carta de Recesso', tce: 'Termo de Compromisso de Estágio' };
+  const d = dadosForm(), L = { carta_recomendacao: 'Carta de Recomendação', carta_cancelamento: 'Carta de Cancelamento', carta_recesso: 'Carta de Recesso', carta_abertura_conta: 'Carta de Abertura de Conta', carta_atestado: 'Atestado', tce: 'Termo de Compromisso de Estágio' }, ac = _tipo === 'carta_abertura_conta';
   const e = x => String(x == null || x === '' ? '—' : x).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  document.getElementById('ncResumo').innerHTML = '<div><b>Documento</b>' + e(L[_tipo]) + '</div><div><b>Nome</b>' + e(d.nome) + '</div><div><b>Empresa</b>' + e(d.empresa) + '</div><div><b>Período</b>' + e(d.periodo_inicio) + ' → ' + e(d.periodo_fim) + '</div><div><b>Texto</b>' + (_tipo === 'carta_recomendacao' ? (_txtEditado ? 'editado por você' : 'automático') : (d.texto_livre ? 'com observação final' : 'automático')) + '</div><div style="color:var(--muted);font-size:.7rem;margin-top:.4rem">Ao emitir, o documento é numerado, gravado no histórico e aberto para imprimir/salvar em PDF.</div>';
+  document.getElementById('ncResumo').innerHTML = '<div><b>Documento</b>' + e(L[_tipo]) + '</div><div><b>Nome</b>' + e(d.nome) + '</div><div><b>Empresa</b>' + e(d.empresa) + '</div>' + (ac ? '<div><b>Banco</b>' + e(d.banco_nome) + ' · ag. ' + e(d.ac_agencia) + ' · ' + e(d.ac_tipo_conta) + '</div><div><b>Lote</b>' + (_lote.length ? _lote.length + ' funcionário(s) na lista' : 'só o funcionário preenchido') + '</div>' : '<div><b>Período</b>' + e(d.periodo_inicio) + ' → ' + e(d.periodo_fim) + '</div>') + '<div><b>Texto</b>' + (autoTxt() ? (_txtEditado ? 'editado por você' : 'automático') : (d.texto_livre ? 'com observação final' : 'automático')) + '</div><div style="color:var(--muted);font-size:.7rem;margin-top:.4rem">Ao emitir, o documento é numerado, gravado no histórico e aberto para imprimir/salvar em PDF.</div>';
 }
 
 // ── Dados do form ──
@@ -546,7 +730,7 @@ function dadosForm() {
     taxa_admin: parseFloat(v('taxa_admin')) || 15,
     valor_total: parseFloat(v('valor_total')) || null,
     supervisor_nome: v('supervisor_nome'), supervisor_cargo: v('supervisor_cargo'),
-    texto_livre: (_tipo === 'carta_recomendacao' && !_txtEditado) ? (_modeloRec ? textoPadrao() : '') : v('texto_livre'),
+    texto_livre: (_tipo === 'carta_abertura_conta' || _tipo === 'carta_atestado') ? (v('texto_livre') || textoPadrao()) : (_tipo === 'carta_recomendacao' && !_txtEditado) ? (_modeloRec ? textoPadrao() : '') : v('texto_livre'),
     // R38: de onde veio o texto da recomendação (só informativo). modelo_versao só quando o texto é o do modelo, sem edição.
     texto_editado: (_tipo === 'carta_recomendacao' && _txtEditado) ? true : null,
     modelo_versao: (_tipo === 'carta_recomendacao' && !_txtEditado && _modeloRec) ? _modeloRec.versao : null,
@@ -554,7 +738,13 @@ function dadosForm() {
     apolice_seguro: v('apolice_seguro') || '1018200561901 Capemisa Seguradora',
     atividades_plano: v('atividades_plano'),
     cidade_emissao: v('cidade_emissao') || 'Guaíba/RS',
-    data_emissao: v('data_emissao') || new Date().toISOString().slice(0,10)
+    data_emissao: v('data_emissao') || new Date().toISOString().slice(0,10),
+    // abertura de conta
+    ac_banco: v('ac_banco'), ac_banco_outro: v('ac_banco_outro'), banco_nome: acBancoNome(), banco_codigo: acBancoCodigo(),
+    ac_agencia: v('ac_agencia'), ac_tipo_conta: v('ac_tipo_conta'), ac_destinatario: v('ac_destinatario'), ac_modelo: v('ac_modelo'),
+    ac_admissao: v('ac_admissao') || null, ac_rg: v('ac_rg'), ac_nascimento: v('ac_nascimento') || null, ac_mae: v('ac_mae'),
+    at_modelo: v('at_modelo'), at_finalidade: v('at_finalidade'), at_data: v('at_data') || null, at_hi: v('at_hi'), at_hf: v('at_hf'), at_horas: v('at_horas'),
+    ac_cep: v('ac_cep'), ac_telefone: v('ac_telefone'), ac_email: v('ac_email'), ac_salario: parseFloat(v('ac_salario')) || null
   };
 }
 
@@ -570,6 +760,11 @@ function atualizarAvisoRecesso() {
 }
 function schedulePreview() {
   atualizarAvisoRecesso();
+  if (_tipo === 'carta_atestado' && !_txtEditado) { const ta = document.getElementById('texto_livre'); if (ta) ta.value = textoPadrao(); }
+  if (_tipo === 'carta_abertura_conta') {
+    acModeloSugerido();
+    if (!_txtEditado) { const ta = document.getElementById('texto_livre'); if (ta) ta.value = textoPadrao(); }
+  }
   clearTimeout(_previewTimer);
   _previewTimer = setTimeout(atualizarPreview, 600);
 }
@@ -581,7 +776,7 @@ function atualizarPreview() {
     document.getElementById('previewIframe').style.display = 'none';
     return;
   }
-  const prefixos = { carta_recomendacao:'REC', carta_cancelamento:'CAN', carta_recesso:'RCS', tce:'TCE' };
+  const prefixos = { carta_recomendacao:'REC', carta_cancelamento:'CAN', carta_recesso:'RCS', carta_abertura_conta:'ABC', carta_atestado:'ATE', tce:'TCE' };
   d.numero_carta = prefixos[_tipo] + '-PREVIEW';
   localStorage.setItem('cr_preview', JSON.stringify(d));
   const iframe = document.getElementById('previewIframe');
@@ -603,14 +798,230 @@ function previsualizar() {
 // ── Gerar (abre visualizar.html para imprimir) ──
 async function gerar() {
   const eV = validarDados(); if (eV) { toast(eV, 'err'); return; }
+  if (_tipo === 'carta_abertura_conta' && _lote.length) return gerarLote();
   const d = dadosForm();
-  const prefixos = { carta_recomendacao:'REC', carta_cancelamento:'CAN', carta_recesso:'RCS', tce:'TCE' };
+  const prefixos = { carta_recomendacao:'REC', carta_cancelamento:'CAN', carta_recesso:'RCS', carta_abertura_conta:'ABC', carta_atestado:'ATE', tce:'TCE' };
   await emitirCarta(d, _tipo);
   localStorage.setItem('cr_preview', JSON.stringify(d));
   window.open('visualizar.html', '_blank');
   setTimeout(() => localStorage.removeItem('cr_preview'), 120000);
   toast('✅ Documento gerado! Imprima ou salve como PDF na próxima aba.');
 }
+
+
+// ═══════════════ ABERTURA DE CONTA ═══════════════
+const BANCOS = [
+  { id: 'bb', nome: 'Banco do Brasil', cod: '001' }, { id: 'banrisul', nome: 'Banrisul', cod: '041' },
+  { id: 'bradesco', nome: 'Bradesco', cod: '237' }, { id: 'caixa', nome: 'Caixa Econômica Federal', cod: '104' },
+  { id: 'itau', nome: 'Itaú Unibanco', cod: '341' }, { id: 'santander', nome: 'Santander', cod: '033' },
+  { id: 'sicredi', nome: 'Sicredi', cod: '748' }, { id: 'sicoob', nome: 'Sicoob', cod: '756' },
+  { id: 'inter', nome: 'Banco Inter', cod: '077' }, { id: 'nubank', nome: 'Nubank', cod: '260' },
+  { id: 'outro', nome: 'Outro banco…', cod: '' }
+];
+const MODELOS_AC = [
+  { id: 'salario', nome: 'Conta salário — colaborador (CLT)', texto:
+    'A Orizon Consultoria e Gestão, na qualidade de responsável pela gestão do vínculo, vem por meio desta solicitar a abertura de {{tipo_conta}} em nome de {{nome}}, CPF {{cpf}}, que atua como {{cargo}} na empresa {{empresa}}, para fins de recebimento da remuneração mensal.\n\nSolicitamos que a conta seja aberta na agência {{agencia}} do {{banco}}. O(A) titular comparecerá à agência com seus documentos pessoais para concluir o cadastro.\n\nColocamo-nos à disposição para quaisquer esclarecimentos.' },
+  { id: 'estagio', nome: 'Conta para estagiário (bolsa-auxílio)', texto:
+    'A Orizon Consultoria e Gestão, na qualidade de agente de integração, vem por meio desta solicitar a abertura de {{tipo_conta}} em nome de {{nome}}, CPF {{cpf}}, estudante vinculado(a) à empresa {{empresa}} por contrato de estágio, nos termos da Lei nº 11.788/2008, para recebimento da bolsa-auxílio.\n\nSolicitamos que a conta seja aberta na agência {{agencia}} do {{banco}}. O(A) titular comparecerá à agência com seus documentos pessoais para concluir o cadastro.\n\nColocamo-nos à disposição para quaisquer esclarecimentos.' },
+  { id: 'corrente', nome: 'Conta corrente / poupança (pessoa física)', texto:
+    'A Orizon Consultoria e Gestão vem por meio desta apresentar {{nome}}, CPF {{cpf}}, vinculado(a) à empresa {{empresa}}, e solicitar a abertura de {{tipo_conta}} na agência {{agencia}} do {{banco}}, a pedido do(a) próprio(a) titular.\n\nO(A) titular comparecerá à agência com seus documentos pessoais para concluir o cadastro.\n\nColocamo-nos à disposição para quaisquer esclarecimentos.' },
+  { id: 'resumido', nome: 'Resumido (um parágrafo)', texto:
+    'Solicitamos a abertura de {{tipo_conta}} em nome de {{nome}}, CPF {{cpf}}, vinculado(a) à empresa {{empresa}}, na agência {{agencia}} do {{banco}}.' }
+];
+let _lote = [], _acModeloManual = false;
+try { _lote = JSON.parse(sessionStorage.getItem('cr_lote_ac') || '[]'); } catch (e) { _lote = []; }
+
+function acBancoSel() { return BANCOS.find(b => b.id === v('ac_banco')) || null; }
+function acBancoNome() { const b = acBancoSel(); return !b ? '' : (b.id === 'outro' ? v('ac_banco_outro') : b.nome); }
+function acBancoCodigo() { const b = acBancoSel(); return b ? b.cod : ''; }
+function acObjForm() {
+  return { nome: v('nome'), cpf: v('cpf'), empresa: v('empresa'), cnpj_empresa: v('cnpj_empresa'), cargo: v('cargo'),
+           ac_tipo_conta: v('ac_tipo_conta'), banco_nome: acBancoNome(), ac_agencia: v('ac_agencia'), ac_modelo: v('ac_modelo') };
+}
+function acTexto(o) {
+  const m = MODELOS_AC.find(x => x.id === o.ac_modelo) || MODELOS_AC[0];
+  const val = { nome: o.nome, cpf: o.cpf, empresa: o.empresa, cnpj: o.cnpj_empresa, cargo: o.cargo ? o.cargo : 'colaborador(a)',
+                tipo_conta: (o.ac_tipo_conta || 'conta').toLowerCase().replace(/^./, c => c), banco: o.banco_nome, agencia: o.ac_agencia };
+  return m.texto.replace(/\{\{(\w+)\}\}/g, (_, k) => (val[k] || '[' + k.replace('_', ' ') + ']'));
+}
+function acModeloSugerido() {
+  if (_acModeloManual) return;
+  const sel = document.getElementById('ac_modelo'); if (!sel) return;
+  const id = v('vinculo_tipo') === 'estagiario' ? 'estagio' : (v('ac_tipo_conta') === 'Conta Salário' ? 'salario' : 'corrente');
+  if (sel.value !== id) sel.value = id;
+}
+function acModeloMudou() { _acModeloManual = true; _txtEditado = false; restaurarTexto(); }
+function acBancoMudou() {
+  const o = document.getElementById('ac_banco_outro_wrap'); if (o) o.style.display = v('ac_banco') === 'outro' ? '' : 'none';
+  txtCarregarLayout(); schedulePreview();
+}
+
+// ── Lote de funcionários ──
+function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function loteSalvar() { try { sessionStorage.setItem('cr_lote_ac', JSON.stringify(_lote)); } catch (e) {} loteRender(); }
+function loteRender() {
+  const el = document.getElementById('ac_lote_lista'); if (!el) return;
+  el.innerHTML = !_lote.length ? '<span style="color:var(--muted)">Lote vazio. Com o lote vazio, é emitido só o funcionário preenchido no formulário.</span>'
+    : '<div style="color:var(--muted);font-size:.7rem;margin-bottom:.3rem">Com o lote preenchido, só os funcionários da lista são emitidos (cartas e TXT).</div>'
+      + _lote.map((x, i) => '<div style="display:flex;justify-content:space-between;gap:.5rem;padding:.25rem 0;border-bottom:1px solid var(--border)"><span>' + (i + 1) + '. <b style="min-width:0">' + esc(x.nome) + '</b> · ' + esc(x.cpf) + '</span><button type="button" class="btn btn-ghost btn-sm" onclick="loteRemover(' + i + ')">✕</button></div>').join('');
+}
+function loteRemover(i) { _lote.splice(i, 1); loteSalvar(); }
+function loteLimpar() { if (_lote.length && !confirm('Remover todos os ' + _lote.length + ' funcionários do lote?')) return; _lote = []; loteSalvar(); }
+function loteAdicionar() {
+  if (!v('nome')) { toast('Informe o nome do funcionário.', 'err'); return; }
+  if (!v('cpf')) { toast('Informe o CPF do funcionário.', 'err'); return; }
+  _lote.push(dadosForm()); loteSalvar();
+  ['nome', 'cpf', 'ac_rg', 'ac_nascimento', 'ac_mae', 'ac_telefone', 'ac_email', 'ac_cep', 'endereco_est'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  toast('Adicionado ao lote (' + _lote.length + ').'); schedulePreview();
+}
+function loteData(x) { x = String(x || '').trim(); const m = x.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : (/^\d{4}-\d{2}-\d{2}$/.test(x) ? x : null); }
+function loteNum(x) { x = String(x || '').trim(); if (!x) return null; const n = x.includes(',') ? parseFloat(x.replace(/\./g, '').replace(',', '.')) : parseFloat(x); return isNaN(n) ? null : n; }
+function loteCpf(x) { const d = String(x || '').replace(/\D/g, ''); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : String(x || '').trim(); }
+function loteImportar() {
+  const txt = document.getElementById('ac_colar').value.trim();
+  if (!txt) { toast('Cole a lista primeiro.', 'err'); return; }
+  const base = dadosForm(); let ok = 0, pulou = 0;
+  txt.split(/\r?\n/).forEach((ln, i) => {
+    if (!ln.trim()) return;
+    const sep = ln.includes('\t') ? '\t' : (ln.includes(';') ? ';' : ',');
+    const c = ln.split(sep).map(x => x.trim());
+    if (i === 0 && /^nome$/i.test(c[0])) return;
+    if (!c[0] || !c[1]) { pulou++; return; }
+    const o = Object.assign({}, base, { nome: c[0], cpf: loteCpf(c[1]), ac_rg: c[2] || '', ac_nascimento: loteData(c[3]), ac_mae: c[4] || '',
+      endereco_est: c[5] || '', ac_cep: c[6] || '', ac_telefone: c[7] || '', ac_email: c[8] || '' });
+    if (c[9]) o.cargo = c[9];
+    if (loteNum(c[10]) != null) o.ac_salario = loteNum(c[10]);
+    if (loteData(c[11])) o.ac_admissao = loteData(c[11]);
+    _lote.push(o); ok++;
+  });
+  document.getElementById('ac_colar').value = ''; loteSalvar();
+  toast(ok + ' importado(s)' + (pulou ? ', ' + pulou + ' linha(s) sem nome/CPF ignorada(s)' : '') + '.', pulou && !ok ? 'err' : undefined);
+}
+const AC_COMUM = ['tipo_doc', 'ac_banco', 'ac_banco_outro', 'banco_nome', 'banco_codigo', 'ac_agencia', 'ac_tipo_conta', 'ac_destinatario', 'ac_modelo',
+  'empresa', 'cnpj_empresa', 'endereco_emp', 'supervisor_nome', 'supervisor_cargo', 'cidade_emissao', 'data_emissao', 'tipo'];
+function acItemParaDados(it, base) {
+  const d = Object.assign({}, it); AC_COMUM.forEach(k => { d[k] = base[k]; });
+  d.texto_livre = _txtEditado ? String(base.texto_livre || '').split(base.nome || '\u0000').join(d.nome) : acTexto(d);
+  return d;
+}
+async function gerarLote() {
+  const base = dadosForm(), out = [];
+  for (const it of _lote) { const d = acItemParaDados(it, base); await emitirCarta(d, _tipo); out.push(d); }
+  localStorage.setItem('cr_preview', JSON.stringify(Object.assign({}, out[0], { lote: out })));
+  window.open('visualizar.html', '_blank');
+  setTimeout(() => localStorage.removeItem('cr_preview'), 120000);
+  toast('✅ ' + out.length + ' carta(s) geradas! Imprima ou salve como PDF na próxima aba.');
+}
+
+// ── TXT de remessa (layout editável, salvo por banco) ──
+const TXT_LAYOUT_PADRAO = ['# campo;tamanho;tipo   (A texto · N número · D data · V valor em centavos)',
+  'seq;6;N', 'nome;40;A', 'cpf;11;N', 'rg;15;A', 'nascimento;8;D', 'mae;40;A', 'endereco;50;A', 'cep;8;N', 'telefone;11;N',
+  'email;40;A', 'cargo;25;A', 'salario;13;V', 'admissao;8;D', 'agencia;5;N', 'tipo_conta;14;A'].join('\n');
+const TXT_CAMPOS = ['seq', 'nome', 'cpf', 'rg', 'nascimento', 'mae', 'endereco', 'cep', 'telefone', 'email', 'cargo', 'salario', 'admissao', 'empresa', 'cnpj', 'banco', 'banco_nome', 'agencia', 'tipo_conta'];
+const TXT_IDS = { formato: 'txt_formato', sep: 'txt_sep', nome: 'txt_nome', layout: 'txt_layout', header: 'txt_header', trailer: 'txt_trailer' };
+function txtChave() { return 'cr_txt_layout_' + (v('ac_banco') || 'padrao'); }
+function txtCarregarLayout() {
+  let c = null; try { c = JSON.parse(localStorage.getItem(txtChave()) || 'null'); } catch (e) {}
+  c = Object.assign({ formato: 'fixo', sep: ';', nome: 'remessa-abertura-conta', layout: TXT_LAYOUT_PADRAO, header: '', trailer: '' }, c || {});
+  Object.keys(TXT_IDS).forEach(k => { const e = document.getElementById(TXT_IDS[k]); if (e) e.value = c[k]; });
+}
+function txtSalvarLayout() {
+  const c = {}; Object.keys(TXT_IDS).forEach(k => { c[k] = (document.getElementById(TXT_IDS[k]) || {}).value || ''; });
+  try { localStorage.setItem(txtChave(), JSON.stringify(c)); } catch (e) {}
+}
+function txtRestaurar() { try { localStorage.removeItem(txtChave()); } catch (e) {} txtCarregarLayout(); toast('Layout padrão restaurado.'); }
+function txtNorm(x, minus) { let t = String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim(); return minus ? t : t.toUpperCase(); }
+function txtRegistros() {
+  const base = dadosForm(), lista = _lote.length ? _lote.map(it => acItemParaDados(it, base)) : [base];
+  const faltam = lista.filter(d => !d.nome || !d.cpf).map((d, i) => d.nome || ('registro ' + (i + 1)));
+  if (faltam.length) { toast('Faltam nome/CPF em: ' + faltam.slice(0, 3).join(', ') + (faltam.length > 3 ? '…' : ''), 'err'); return null; }
+  if (!base.ac_banco) { toast('Escolha o banco.', 'err'); return null; }
+  return lista;
+}
+function txtMontar() {
+  const lista = txtRegistros(); if (!lista) return null;
+  const fixo = v('txt_formato') === 'fixo', sep = document.getElementById('txt_sep').value || ';', avisos = new Set();
+  const campos = [];
+  const linhasLay = document.getElementById('txt_layout').value.split(/\r?\n/);
+  for (let i = 0; i < linhasLay.length; i++) {
+    const ln = linhasLay[i].trim(); if (!ln || ln[0] === '#') continue;
+    const p = ln.split(';').map(x => x.trim()); const lit = p[0][0] === '=';
+    const ch = lit ? p[0].slice(1) : p[0].toLowerCase(), tam = parseInt(p[1], 10), tipo = (p[2] || 'A').toUpperCase();
+    if (!lit && !TXT_CAMPOS.includes(ch)) { toast('Layout, linha ' + (i + 1) + ': campo desconhecido "' + p[0] + '".', 'err'); return null; }
+    if (!['A', 'N', 'D', 'V'].includes(tipo)) { toast('Layout, linha ' + (i + 1) + ': tipo "' + p[2] + '" inválido (use A, N, D ou V).', 'err'); return null; }
+    if (fixo && !(tam > 0)) { toast('Layout, linha ' + (i + 1) + ': informe o tamanho.', 'err'); return null; }
+    campos.push({ ch, lit, tam, tipo });
+  }
+  if (!campos.length) { toast('O layout está vazio.', 'err'); return null; }
+  const hoje = new Date().toISOString().slice(0, 10);
+  const dmy = x => { const m = String(x || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? [m[3], m[2], m[1]] : null; };
+  const bruto = (d, ch, seq) => ({ seq, nome: d.nome, cpf: d.cpf, rg: d.ac_rg, nascimento: d.ac_nascimento, mae: d.ac_mae, endereco: d.endereco_est, cep: d.ac_cep,
+    telefone: d.ac_telefone, email: d.ac_email, cargo: d.cargo, salario: d.ac_salario, admissao: d.ac_admissao, empresa: d.empresa, cnpj: d.cnpj_empresa,
+    banco: d.banco_codigo || d.banco_nome, banco_nome: d.banco_nome, agencia: d.ac_agencia, tipo_conta: d.ac_tipo_conta })[ch];
+  const fmt = (c, val) => {
+    let t;
+    if (c.tipo === 'N') t = String(val == null ? '' : val).replace(/\D/g, '');
+    else if (c.tipo === 'D') { const a = dmy(val); t = a ? (fixo ? a.join('') : a.join('/')) : ''; }
+    else if (c.tipo === 'V') { const n = Number(val); t = !val || isNaN(n) ? '' : (fixo ? String(Math.round(n * 100)) : n.toFixed(2).replace('.', ',')); }
+    else t = txtNorm(val, c.ch === 'email');
+    if (!fixo) return t;
+    if (t.length > c.tam) { avisos.add(c.lit ? c.ch : c.ch); t = t.slice(0, c.tam); }
+    return (c.tipo === 'A') ? t.padEnd(c.tam, ' ') : t.padStart(c.tam, '0');
+  };
+  const linhas = lista.map((d, i) => campos.map(c => fmt(c, c.lit ? c.ch : bruto(d, c.ch, i + 1))).join(fixo ? '' : sep));
+  const b = lista[0], tok = t => txtNorm(t.replace(/\{(\w+)\}/g, (_, k) => ({ empresa: b.empresa, cnpj: String(b.cnpj_empresa || '').replace(/\D/g, ''), banco: b.banco_codigo || b.banco_nome, agencia: b.ac_agencia,
+    data: dmy(hoje).join(''), qtd: String(lista.length).padStart(6, '0') })[k] ?? ''), true);
+  const h = v('txt_header'), tr = v('txt_trailer');
+  const todas = (h ? [tok(h)] : []).concat(linhas, tr ? [tok(tr)] : []);
+  return { texto: todas.join('\r\n') + '\r\n', n: lista.length, avisos: [...avisos] };
+}
+function txtVer() {
+  const r = txtMontar(); if (!r) return;
+  const pre = document.getElementById('txt_saida'); pre.textContent = r.texto; pre.style.display = '';
+  if (r.avisos.length) toast('Atenção: campo(s) cortado(s) por excederem o tamanho: ' + r.avisos.join(', '), 'err');
+}
+function txtBaixar() {
+  const r = txtMontar(); if (!r) return;
+  const nome = (v('txt_nome') || 'remessa-abertura-conta').replace(/[^\w\-]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.txt';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.texto], { type: 'text/plain;charset=utf-8' })); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  if (window.logAcao) logAcao('exportou_txt', 'remessa', nome, r.n + ' registros');
+  toast('TXT gerado (' + r.n + ' registro' + (r.n > 1 ? 's' : '') + ') ✓' + (r.avisos.length ? ' — campos cortados: ' + r.avisos.join(', ') : ''), r.avisos.length ? 'err' : undefined);
+}
+function acInit() {
+  document.getElementById('ac_banco').innerHTML = '<option value="">Selecione…</option>' + BANCOS.map(b => '<option value="' + b.id + '">' + esc(b.nome) + (b.cod ? ' (' + b.cod + ')' : '') + '</option>').join('');
+  document.getElementById('ac_modelo').innerHTML = MODELOS_AC.map(m => '<option value="' + m.id + '">' + esc(m.nome) + '</option>').join('');
+  txtCarregarLayout(); loteRender();
+}
+acInit();
+
+
+// ═══════════════ ATESTADO ═══════════════
+const MODELOS_AT = [
+  { id: 'vinculo', nome: 'Atestado de vínculo (estágio em andamento)', texto:
+    'Atestamos, para os devidos fins, que {{nome}}, CPF {{cpf}}, mantém vínculo de estágio com a empresa {{empresa}}, desde {{inicio}}, cursando {{curso}} na instituição {{instituicao}}, com jornada de {{jornada}}.\n\nO presente atestado é emitido a pedido do(a) interessado(a), para fins de {{finalidade}}.' },
+  { id: 'conclusao', nome: 'Atestado de conclusão de estágio', texto:
+    'Atestamos, para os devidos fins, que {{nome}}, CPF {{cpf}}, estudante de {{curso}} na instituição {{instituicao}}, realizou estágio na empresa {{empresa}} no período de {{inicio}} a {{fim}}, cumprindo jornada de {{jornada}}.\n\nAs atividades desenvolvidas no período foram: {{atividades}}.\n\nO presente atestado é emitido a pedido do(a) interessado(a), para fins de {{finalidade}}.' },
+  { id: 'comparecimento', nome: 'Atestado de comparecimento', texto:
+    'Atestamos, para os devidos fins, que {{nome}}, CPF {{cpf}}, compareceu em {{data_comp}}, no horário das {{hora_ini}} às {{hora_fim}}, para atividade de estágio na empresa {{empresa}}.\n\nO presente atestado é emitido a pedido do(a) interessado(a), para fins de {{finalidade}}.' },
+  { id: 'frequencia', nome: 'Atestado de frequência / horas cumpridas', texto:
+    'Atestamos, para os devidos fins, que {{nome}}, CPF {{cpf}}, cumpriu {{horas}} horas de estágio na empresa {{empresa}} no período de {{inicio}} a {{fim}}, com frequência regular, vinculado(a) ao curso de {{curso}} da instituição {{instituicao}}.\n\nO presente atestado é emitido a pedido do(a) interessado(a), para fins de {{finalidade}}.' }
+];
+function atDataBR(x) { const m = String(x || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+function atObjForm() {
+  return { at_modelo: v('at_modelo'), nome: v('nome'), cpf: v('cpf'), empresa: v('empresa'), curso: v('curso'), instituicao: v('instituicao'),
+    periodo_inicio: v('periodo_inicio'), periodo_fim: v('periodo_fim'), jornada_horas: v('jornada_horas'), atividades_plano: v('atividades_plano'),
+    at_finalidade: v('at_finalidade'), at_data: v('at_data'), at_hi: v('at_hi'), at_hf: v('at_hf'), at_horas: v('at_horas') };
+}
+function atTexto(o) {
+  const m = MODELOS_AT.find(x => x.id === o.at_modelo) || MODELOS_AT[0];
+  const val = { nome: o.nome, cpf: o.cpf, empresa: o.empresa, curso: o.curso, instituicao: o.instituicao, inicio: atDataBR(o.periodo_inicio), fim: atDataBR(o.periodo_fim),
+    jornada: o.jornada_horas, atividades: String(o.atividades_plano || '').trim().replace(/[.;\s]+$/, ''), finalidade: o.at_finalidade || 'comprovação de estágio',
+    data_comp: atDataBR(o.at_data), hora_ini: o.at_hi, hora_fim: o.at_hf, horas: o.at_horas };
+  return m.texto.replace(/\{\{(\w+)\}\}/g, (_, k) => (val[k] || '[' + k.replace('_', ' ') + ']'));
+}
+function atModeloMudou() { _txtEditado = false; restaurarTexto(); }
+(function atInit() { const e = document.getElementById('at_modelo'); if (e) e.innerHTML = MODELOS_AT.map(m => '<option value="' + m.id + '">' + m.nome + '</option>').join(''); })();
 
 const _qp = new URLSearchParams(location.search);
 setTipo(document.getElementById('btn-' + _qp.get('tipo')) ? _qp.get('tipo') : 'carta_recomendacao');
@@ -624,6 +1035,7 @@ async function duplicarCarta(id) {
   // R38: carta duplicada com o texto do MODELO (não editado) volta a usar o modelo ativo e o nome novo; texto editado à mão continua sendo mantido
   _txtEditado = !!data.dados.texto_livre && !(data.tipo_doc === 'carta_recomendacao' && data.dados.modelo_versao);
   if (!_txtEditado) { const ta = document.getElementById('texto_livre'); if (ta) ta.value = textoPadrao(); }
+  if (data.tipo_doc === 'carta_abertura_conta') acBancoMudou();
   atualizarNotaTexto(); render_etapa();
   toast('Dados carregados. Ajuste e gere um novo documento.'); atualizarPreview();
 }

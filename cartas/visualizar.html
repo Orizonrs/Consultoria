@@ -228,7 +228,7 @@ body.preview-mode .doc-area { padding:.5rem !important; }
 body.preview-mode .pagina, body.preview-mode .pg2 { box-shadow:none !important; }
 input::placeholder,textarea::placeholder{color:#6b7280 !important;opacity:1}
 </style>
-<script src="assets/cr-brand.js?v=20261128d"></script>
+<script src="assets/cr-brand.js?v=20261129b"></script>
 </head>
 <body>
 
@@ -318,13 +318,97 @@ function render(d) {
     case 'carta_cancelamento': renderCancelamento(d, dataAtual, hash); break;
     case 'carta_recesso':      renderRecesso(d, dataAtual, hash); break;
     case 'tce':                renderTCE(d, dataAtual, hash); break;
+    case 'carta_abertura_conta': renderAberturaConta(d); break;
+    case 'carta_atestado':     renderAtestado(d, dataAtual, hash); break;
     default:                   renderRecomendacao(d, dataAtual, hash);
   }
 }
 
+
+// ──────────────────────────────────────
+// CARTA DE ABERTURA DE CONTA (1 página por funcionário; aceita lote)
+// ──────────────────────────────────────
+function acPagina(d, total, idx) {
+  const dataAtual = fmtDate(d.data_emissao || new Date().toISOString().slice(0,10));
+  const hash = genHash((d.nome||'') + (d.numero_carta||'') + (d.data_emissao||''));
+  const banco = d.banco_nome || 'Banco';
+  const paras = String(d.texto_livre || '').split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p>${escT(x.trim())}</p>`).join('');
+  const campos = [
+    d.cpf ? ['CPF', d.cpf] : null,
+    d.ac_rg ? ['RG', escT(d.ac_rg)] : null,
+    d.ac_nascimento ? ['Data de nascimento', fmtDateShort(d.ac_nascimento)] : null,
+    d.ac_mae ? ['Nome da mãe', escT(d.ac_mae)] : null,
+    d.endereco_est ? ['Endereço', escT(d.endereco_est) + (d.ac_cep ? ' · CEP ' + escT(d.ac_cep) : '')] : null,
+    d.ac_telefone ? ['Telefone', escT(d.ac_telefone)] : null,
+    d.ac_email ? ['E-mail', escT(d.ac_email)] : null,
+    d.cargo ? ['Cargo / Função', escT(d.cargo)] : null,
+    d.empresa ? ['Empresa', escT(d.empresa)] : null,
+    d.ac_admissao ? ['Admissão / início', fmtDateShort(d.ac_admissao)] : null,
+    d.ac_salario ? ['Remuneração', brl(d.ac_salario)] : null,
+    ['Conta solicitada', escT(d.ac_tipo_conta || '—') + ' · Ag. ' + escT(d.ac_agencia || '—')]
+  ].filter(Boolean);
+  return `
+  <div class="pagina" style="display:flex;flex-direction:column;">
+    ${mkHeader(d, dataAtual)}
+    ${mkBanner('Carta de Abertura de Conta', escT(d.ac_tipo_conta || 'Solicitação ao banco'), '🏦 ' + escT(banco))}
+    <div class="pg-body" style="padding-top:18px">
+      <div class="doc-text" style="margin-bottom:10px">
+        <p style="margin-bottom:2px"><strong>Ao ${escT(banco)}</strong></p>
+        <p style="margin-bottom:2px">Agência ${escT(d.ac_agencia || '—')}${d.ac_destinatario ? ' · A/C: ' + escT(d.ac_destinatario) : ''}</p>
+        <p style="margin-bottom:10px"><strong>Assunto:</strong> Solicitação de abertura de ${escT((d.ac_tipo_conta || 'conta').toLowerCase())} — ${escT(d.nome)}</p>
+        <p style="margin-bottom:10px">Prezados Senhores,</p>
+        ${paras}
+      </div>
+      ${mkColabCard(d, campos)}
+      <div class="date-line" style="margin:6px 0 16px">${escT(d.cidade_emissao || 'Guaíba/RS')}, ${dataAtual}</div>
+      ${mkSigGrid(d)}
+      ${mkAuth(d, dataAtual, hash)}
+    </div>
+    ${mkFooter(1, 1)}
+  </div>`;
+}
+function renderAberturaConta(d) {
+  const lista = (d.lote && d.lote.length) ? d.lote : [d];
+  document.getElementById('docContent').innerHTML = lista.map((x, i) => acPagina(x, lista.length, i + 1)).join('');
+  document.title = lista.length > 1 ? `Cartas de Abertura de Conta (${lista.length})` : document.title;
+}
+
+// ──────────────────────────────────────
+// ATESTADO
+// ──────────────────────────────────────
+function renderAtestado(d, dataAtual, hash) {
+  const sub = { vinculo:'Atestado de Vínculo de Estágio', conclusao:'Atestado de Conclusão de Estágio', comparecimento:'Atestado de Comparecimento', frequencia:'Atestado de Frequência' }[d.at_modelo] || 'Atestado';
+  const paras = String(d.texto_livre || '').split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p>${escT(x.trim())}</p>`).join('');
+  const temPer = d.periodo_inicio || d.periodo_fim;
+  const campos = [
+    d.cpf ? ['CPF', d.cpf] : null,
+    d.curso ? ['Curso', escT(d.curso)] : null,
+    d.instituicao ? ['Instituição de ensino', escT(d.instituicao)] : null,
+    d.matricula ? ['Matrícula', escT(d.matricula)] : null,
+    d.empresa ? ['Empresa', escT(d.empresa)] : null,
+    temPer ? ['Período', `${fmtDateShort(d.periodo_inicio)} → ${fmtDateShort(d.periodo_fim)}`] : null,
+    d.jornada_horas ? ['Jornada', escT(d.jornada_horas)] : null,
+    (d.at_modelo === 'comparecimento' && d.at_data) ? ['Comparecimento', fmtDateShort(d.at_data) + (d.at_hi ? ' · ' + escT(d.at_hi) + (d.at_hf ? ' às ' + escT(d.at_hf) : '') : '')] : null,
+    (d.at_modelo === 'frequencia' && d.at_horas) ? ['Horas cumpridas', escT(d.at_horas) + ' h'] : null
+  ].filter(Boolean);
+  document.getElementById('docContent').innerHTML = `
+  <div class="pagina" style="display:flex;flex-direction:column;">
+    ${mkHeader(d, dataAtual)}
+    ${mkBanner('Atestado', sub, '📝 Atestado')}
+    <div class="pg-body" style="padding-top:18px">
+      <div class="doc-text" style="margin-bottom:10px">${paras}</div>
+      ${mkColabCard(d, campos)}
+      <div class="date-line" style="margin:6px 0 16px">${escT(d.cidade_emissao || 'Guaíba/RS')}, ${dataAtual}</div>
+      ${mkSigGrid(d)}
+      ${mkAuth(d, dataAtual, hash)}
+    </div>
+    ${mkFooter(1, 1)}
+  </div>`;
+}
+
 function tipoLabel(t) {
   return { carta_recomendacao:'Carta de Recomendação', carta_cancelamento:'Carta de Cancelamento',
-           carta_recesso:'Carta de Recesso', tce:'Termo de Compromisso de Estágio' }[t] || 'Documento';
+           carta_recesso:'Carta de Recesso', carta_abertura_conta:'Carta de Abertura de Conta', carta_atestado:'Atestado', tce:'Termo de Compromisso de Estágio' }[t] || 'Documento';
 }
 
 // ──────────────────────────────────────

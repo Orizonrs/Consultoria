@@ -600,7 +600,7 @@ window.enviarEmailAssinatura = async function(btn) {
 
 // ── Emissão de carta: numera (RN-03), grava no histórico (RN-07) ─
 window.emitirCarta = async function(d, tipoDoc) {
-  const pre = { carta_recomendacao: 'REC', carta_cancelamento: 'CAN', carta_recesso: 'RCS', tce: 'TCP' }[tipoDoc] || 'DOC';
+  const pre = { carta_recomendacao: 'REC', carta_cancelamento: 'CAN', carta_recesso: 'RCS', carta_abertura_conta: 'ABC', carta_atestado: 'ATE', tce: 'TCP' }[tipoDoc] || 'DOC';
   const { data, error } = await window._sb.rpc('cr_proximo_numero', { p_tipo: pre });
   if (error || !data) { console.warn('cr_proximo_numero indisponível', error); d.numero_carta = `${pre}-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`; }
   else d.numero_carta = data;
