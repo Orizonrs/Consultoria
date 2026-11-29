@@ -228,7 +228,7 @@ body.preview-mode .doc-area { padding:.5rem !important; }
 body.preview-mode .pagina, body.preview-mode .pg2 { box-shadow:none !important; }
 input::placeholder,textarea::placeholder{color:#6b7280 !important;opacity:1}
 </style>
-<script src="assets/cr-brand.js?v=20261129b"></script>
+<script src="assets/cr-brand.js?v=20261129c"></script>
 </head>
 <body>
 
@@ -308,6 +308,18 @@ if (!raw) {
 }
 
 function render(d) {
+  // lote: renderiza cada pessoa com o renderer do tipo e junta as páginas (cada documento mantém a própria numeração)
+  if (d.lote && d.lote.length) {
+    const box = document.getElementById('docContent'), partes = [];
+    d.lote.forEach(x => { renderUm(x); partes.push(box.innerHTML); });
+    box.innerHTML = partes.join('');
+    document.getElementById('tbNum').textContent = d.lote.length > 1 ? d.lote[0].numero_carta + ' … ' + d.lote[d.lote.length - 1].numero_carta : (d.lote[0].numero_carta || '—');
+    document.title = `${tipoLabel(d.tipo_doc)} — lote de ${d.lote.length}`;
+    return;
+  }
+  renderUm(d);
+}
+function renderUm(d) {
   document.getElementById('tbNum').textContent = d.numero_carta || '—';
   document.title = `${tipoLabel(d.tipo_doc)} — ${d.nome || 'Orizon'}`;
 
@@ -368,9 +380,7 @@ function acPagina(d, total, idx) {
   </div>`;
 }
 function renderAberturaConta(d) {
-  const lista = (d.lote && d.lote.length) ? d.lote : [d];
-  document.getElementById('docContent').innerHTML = lista.map((x, i) => acPagina(x, lista.length, i + 1)).join('');
-  document.title = lista.length > 1 ? `Cartas de Abertura de Conta (${lista.length})` : document.title;
+  document.getElementById('docContent').innerHTML = acPagina(d, 1, 1);
 }
 
 // ──────────────────────────────────────
