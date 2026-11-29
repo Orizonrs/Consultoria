@@ -29,7 +29,7 @@ async function _sbFetch(path, opts = {}) {
   // ── Detecta 401 e redireciona para login ──
   if (res.status === 401) {
     console.warn('[CC] Token expirado — redirecionando para login');
-    window.location.replace('/Consultoria/contratos/login.html');
+    window.location.replace('login.html');
     return [];
   }
 
