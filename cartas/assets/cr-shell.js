@@ -21,8 +21,8 @@
   function act(u) { var p = u.split('#'), h = p[1] ? '#' + p[1] : ''; if (p[0] !== page) return false; return h ? H === h : (H !== '#aguardando' && H !== '#assinados'); }
   var ALIAS = { 'novo-movimento.html': 'index-contratos.html', 'visualizar-assinado.html': 'index-contratos.html', 'anexos.html': 'index-contratos.html', 'visualizar.html': 'nova-carta.html' };
   var page = location.pathname.split('/').pop() || 'index.html'; page = ALIAS[page] || page; if (page === 'index-contratos.html' && /anexos\.html$/.test(location.pathname) && /[?&]carta=/.test(location.search)) page = 'index-cartas.html';
-  function theme(t) { document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('cr_theme', t); } catch (e) {} }
-  var saved = 'dark'; try { saved = localStorage.getItem('cr_theme') || 'dark'; } catch (e) {}
+  function theme(t) { document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('cr_theme', t); localStorage.setItem('orizon_tema', t); } catch (e) {} }
+  var saved = 'dark'; try { saved = localStorage.getItem('cr_theme') || localStorage.getItem('orizon_tema') || 'dark'; } catch (e) {}
   document.documentElement.setAttribute('data-theme', saved);
   window.toggleTheme = function () {
     var t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; theme(t);

@@ -26,6 +26,7 @@
   function favicon() {
     try {
       var h = document.head; if (!h) return;
+      if (h.querySelector('link[rel~="icon"][href*="imagens/"]')) return;   // bloco padrão de favicon já está no <head>
       var old = h.querySelectorAll('link[rel~="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]');
       for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
       [['icon', LOGO, '48x48'], ['icon', FAVICON_32, '32x32'], ['apple-touch-icon', LOGO, '48x48']].forEach(function (a) {
