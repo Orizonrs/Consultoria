@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Painel · Orizon Cartas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap"/>
+<link rel="stylesheet" href="assets/cr-core.css"/>
+<link rel="stylesheet" href="assets/cab.css"/>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('cr_theme')||'dark')}catch(e){}</script>
+<script src="assets/cr-brand.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="crSidebar"></aside>
+<div class="main">
+  <div class="mob-overlay" id="mobOverlay" onclick="closeSidebar()"></div>
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="mob-menu-btn" onclick="toggleSidebar()" aria-label="Abrir menu">☰</button>
+      <div class="tb-bc"><strong>Cartas</strong><span style="opacity:.3">›</span><span id="crumb">Painel</span></div>
+    </div>
+    <div class="tb-right noprint"><span class="tb-clock" id="tb-clock"></span></div>
+  </div>
+  <div class="content">
+    <div class="welcome"><div><div class="wl-title">✉️ Orizon <em>Cartas</em></div><div class="wl-sub">Recomendações, atestados e cartas de abertura de conta salário em bancos</div></div>
+      <div class="wl-right"><a class="btn btn-primary btn-sm" href="carta.html?tipo=abertura_conta">🏦 Nova conta salário</a></div></div>
+    <div class="kpi-row kpi-4">
+      <div class="kpi"><div class="kpi-top"><span class="kpi-ico">📋</span></div><div class="kpi-v c-accent" id="kTot">—</div><div class="kpi-l">Cartas emitidas</div></div>
+      <div class="kpi"><div class="kpi-top"><span class="kpi-ico">🏦</span></div><div class="kpi-v c-blue" id="kAc">—</div><div class="kpi-l">Conta salário</div></div>
+      <div class="kpi"><div class="kpi-top"><span class="kpi-ico">⭐</span></div><div class="kpi-v c-orange" id="kRec">—</div><div class="kpi-l">Recomendações</div></div>
+      <div class="kpi"><div class="kpi-top"><span class="kpi-ico">📝</span></div><div class="kpi-v c-green" id="kAt">—</div><div class="kpi-l">Atestados</div></div>
+    </div>
+    <div class="section-label">🚀 Criar carta</div>
+    <div class="grid3">
+      <a class="action-card featured" href="carta.html?tipo=abertura_conta"><div class="ac-top"><div class="ac-ico azul">🏦</div><span class="ac-arr">↗</span></div><div><div class="ac-title">Abertura de Conta Salário</div><div class="ac-desc">Carta ao banco, com bancos cadastrados e geração em lote.</div></div></a>
+      <a class="action-card" href="carta.html?tipo=recomendacao"><div class="ac-top"><div class="ac-ico azul">⭐</div><span class="ac-arr">↗</span></div><div><div class="ac-title">Recomendação</div><div class="ac-desc">Carta de recomendação de colaborador ou estagiário.</div></div></a>
+      <a class="action-card" href="carta.html?tipo=atestado"><div class="ac-top"><div class="ac-ico azul">📝</div><span class="ac-arr">↗</span></div><div><div class="ac-title">Atestado</div><div class="ac-desc">Vínculo, conclusão de estágio ou comparecimento.</div></div></a>
+    </div>
+    <div class="section-label" style="margin-top:.4rem">🗂️ Cadastros</div>
+    <div class="grid3">
+      <a class="action-card" href="bancos.html"><div class="ac-top"><div class="ac-ico azul">🏛️</div><span class="ac-arr">↗</span></div><div><div class="ac-title">Bancos</div><div class="ac-desc" id="dB">Bancos e agências usados nas cartas.</div></div></a>
+      <a class="action-card" href="clientes.html"><div class="ac-top"><div class="ac-ico azul">🧑</div><span class="ac-arr">↗</span></div><div><div class="ac-title">Clientes</div><div class="ac-desc" id="dC">Pessoas que recebem as cartas.</div></div></a>
+      <a class="action-card" href="modelos.html"><div class="ac-top"><div class="ac-ico azul">📄</div><span class="ac-arr">↗</span></div><div><div class="ac-title">Modelos</div><div class="ac-desc">Textos-base com variáveis editáveis.</div></div></a>
+    </div>
+    <div class="panel"><div class="panel-hd"><span class="panel-title">🕘 Últimas cartas</span><div class="panel-actions"><a class="btn btn-ghost btn-sm" href="cartas.html">Ver todas →</a></div></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Nº</th><th>Tipo</th><th>Pessoa</th><th>Banco</th><th>Data</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+  </div>
+</div>
+</div>
+<div id="toast-ct"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onerror="void 0"></script>
+<script src="assets/cr-config.js"></script>
+<script src="assets/cab-carta.js"></script>
+<script src="assets/cr-demo.js"></script>
+<script src="assets/cr-auth.js"></script>
+<script src="assets/cr-utils.js"></script>
+<script src="assets/cab-app.js"></script>
+<script src="assets/cr-shell.js"></script>
+<script src="assets/cr-a11y.js"></script>
+<script>
+const TL = { abertura_conta: '🏦 Conta salário', recomendacao: '⭐ Recomendação', atestado: '📝 Atestado' };
+crPronto().then(async () => {
+  const [c, b, p] = await Promise.all([_sb.from('cab_cartas').select('*').order('id', { ascending: false }), _sb.from('cab_bancos').select('*'), _sb.from('cab_titulares').select('*')]);
+  const L = c.data || [], n = t => L.filter(x => x.tipo_doc === t && !x.cancelada).length;
+  kTot.textContent = L.filter(x => !x.cancelada).length; kAc.textContent = n('abertura_conta'); kRec.textContent = n('recomendacao'); kAt.textContent = n('atestado');
+  const nb = (b.data || []).length, np = (p.data || []).length;
+  dB.textContent = nb + (nb === 1 ? ' banco cadastrado' : ' bancos cadastrados'); dC.textContent = np + (np === 1 ? ' cliente cadastrado' : ' clientes cadastrados');
+  tb.innerHTML = L.slice(0, 6).map(x => '<tr><td class="mono" style="font-size:.72rem">' + CAB.esc(x.numero) + '</td><td>' + (TL[x.tipo_doc] || '') + '</td><td><strong>' + CAB.esc(x.titular_nome || '—') + '</strong></td><td>' + CAB.esc(x.banco_nome || '—') + '</td><td>' + CABApp.fmtData((x.criado_em || '').slice(0, 10)) + '</td></tr>').join('') || '<tr><td colspan="5"><div class="empty"><span>✉️</span>Nenhuma carta emitida ainda.</div></td></tr>';
+});
+</script>
+</body>
+</html>

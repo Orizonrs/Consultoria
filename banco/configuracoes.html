@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Configurações · Orizon Cartas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap"/>
+<link rel="stylesheet" href="assets/cr-core.css"/>
+<link rel="stylesheet" href="assets/cab.css"/>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('cr_theme')||'dark')}catch(e){}</script>
+<script src="assets/cr-brand.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="crSidebar"></aside>
+<div class="main">
+  <div class="mob-overlay" id="mobOverlay" onclick="closeSidebar()"></div>
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="mob-menu-btn" onclick="toggleSidebar()" aria-label="Abrir menu">☰</button>
+      <div class="tb-bc"><strong>Cartas</strong><span style="opacity:.3">›</span><span id="crumb">Configurações</span></div>
+    </div>
+    <div class="tb-right noprint"><span class="tb-clock" id="tb-clock"></span></div>
+  </div>
+  <div class="content">
+    <div class="welcome"><div><div class="wl-title">⚙️ <em>Configurações</em></div><div class="wl-sub">Dados do emissor que já vêm preenchidos em todas as cartas</div></div></div>
+    <div class="panel" style="padding:1rem 1.1rem;max-width:780px">
+      <div class="grid-2"><div class="form-group"><label class="fl" for="k_razao_social">Empresa (razão social)</label><input class="fi" id="k_razao_social"/></div><div class="form-group"><label class="fl" for="k_cnpj">CNPJ</label><input class="fi" id="k_cnpj" oninput="maskCNPJ(this)"/></div></div>
+      <div class="form-group"><label class="fl" for="k_endereco">Endereço</label><input class="fi" id="k_endereco"/></div>
+      <div class="grid-3"><div class="form-group"><label class="fl" for="k_cidade">Cidade/UF</label><input class="fi" id="k_cidade" placeholder="Guaíba/RS"/></div><div class="form-group"><label class="fl" for="k_responsavel">Responsável que assina</label><input class="fi" id="k_responsavel"/></div><div class="form-group"><label class="fl" for="k_cargo_responsavel">Cargo do responsável</label><input class="fi" id="k_cargo_responsavel"/></div></div>
+      <button class="btn btn-primary" onclick="salvar()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+</div>
+<div id="toast-ct"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onerror="void 0"></script>
+<script src="assets/cr-config.js"></script>
+<script src="assets/cab-carta.js"></script>
+<script src="assets/cr-demo.js"></script>
+<script src="assets/cr-auth.js"></script>
+<script src="assets/cr-utils.js"></script>
+<script src="assets/cab-app.js"></script>
+<script src="assets/cr-shell.js"></script>
+<script src="assets/cr-a11y.js"></script>
+<script>
+const K = ['razao_social', 'cnpj', 'endereco', 'cidade', 'responsavel', 'cargo_responsavel'];
+crPronto().then(async () => { const c = await CABApp.config(); K.forEach(k => { const e = document.getElementById('k_' + k); if (e && c[k]) e.value = k === 'cnpj' ? CAB.fmtCNPJ(c[k]) : c[k]; }); });
+async function salvar() {
+  const d = {}; K.forEach(k => d[k] = document.getElementById('k_' + k).value.trim()); d.cnpj = CAB.soDig(d.cnpj);
+  if (d.cnpj && !CAB.validarCNPJ(d.cnpj)) return toast('CNPJ inválido.', 'wrn');
+  const r = await _sb.from('cab_config').select('*').order('id').limit(1), ex = r.data && r.data[0];
+  const w = ex ? await _sb.from('cab_config').update({ dados: d }).eq('id', ex.id) : await _sb.from('cab_config').insert({ dados: d });
+  if (w.error) return toast('Erro: ' + w.error.message, 'err'); logAcao('config_salva'); toast('Configurações salvas.');
+}
+</script>
+</body>
+</html>

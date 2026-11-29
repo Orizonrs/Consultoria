@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Nova carta · Orizon Cartas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap"/>
+<link rel="stylesheet" href="assets/cr-core.css"/>
+<link rel="stylesheet" href="assets/cab.css"/>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('cr_theme')||'dark')}catch(e){}</script>
+<script src="assets/cr-brand.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="crSidebar"></aside>
+<div class="main">
+  <div class="mob-overlay" id="mobOverlay" onclick="closeSidebar()"></div>
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="mob-menu-btn" onclick="toggleSidebar()" aria-label="Abrir menu">☰</button>
+      <div class="tb-bc"><strong>Cartas</strong><span style="opacity:.3">›</span><span id="crumb">Carta</span></div>
+    </div>
+    <div class="tb-right noprint"><span class="tb-clock" id="tb-clock"></span></div>
+  </div>
+  <div class="content">
+    <div class="welcome noprint"><div><div class="wl-title"><span id="wIco">✉️</span> <em id="wTit">Carta</em></div><div class="wl-sub" id="wSub"></div></div>
+      <a class="btn btn-ghost btn-sm" href="cartas.html">📋 Cartas emitidas</a></div>
+    <div class="aviso hub-aviso noprint">⚠️ Os textos são MODELOS. Revise o conteúdo (e, no caso de bancos, as exigências de cada instituição) antes de assinar e enviar.</div>
+
+    <div class="panel noprint" style="padding:1rem 1.1rem;margin-bottom:1rem">
+      <div class="panel-title" style="margin-bottom:.7rem">1 · Modelo e emissor</div>
+      <div class="grid-2">
+        <div class="form-group"><label class="fl" for="f_modelo">Modelo de texto <span class="req">*</span></label><select class="fi" id="f_modelo" onchange="prev()"></select></div>
+        <div class="grid-2" style="margin:0"><div class="form-group"><label class="fl" for="f_cidade">Cidade <span class="req">*</span></label><input class="fi" id="f_cidade" oninput="prev()" placeholder="Guaíba/RS"/></div>
+          <div class="form-group"><label class="fl" for="f_data">Data da carta <span class="req">*</span></label><input class="fi" type="date" id="f_data" oninput="prev()"/></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label class="fl" for="f_razao">Empresa (razão social) <span class="req">*</span></label><input class="fi" id="f_razao" oninput="prev()"/></div>
+        <div class="form-group"><label class="fl" for="f_cnpj">CNPJ <span class="req">*</span></label><input class="fi" id="f_cnpj" oninput="maskCNPJ(this);prev()" placeholder="00.000.000/0000-00"/></div>
+      </div>
+      <div class="form-group"><label class="fl" for="f_end">Endereço da empresa <span class="req">*</span></label><input class="fi" id="f_end" oninput="prev()"/></div>
+      <div class="grid-2">
+        <div class="form-group"><label class="fl" for="f_resp">Responsável que assina <span class="req">*</span></label><input class="fi" id="f_resp" oninput="prev()"/></div>
+        <div class="form-group"><label class="fl" for="f_cargoresp">Cargo do responsável <span class="req">*</span></label><input class="fi" id="f_cargoresp" oninput="prev()"/></div>
+      </div>
+      <div class="kbd-note">Dica: salve estes dados uma vez em <a href="configuracoes.html" style="color:var(--accent)">Configurações</a> e eles já vêm preenchidos.</div>
+    </div>
+
+    <div class="panel noprint" id="pBanco" style="padding:1rem 1.1rem;margin-bottom:1rem;display:none">
+      <div class="panel-title" style="margin-bottom:.7rem">2 · Banco e conta</div>
+      <div class="grid-3">
+        <div class="form-group"><label class="fl" for="f_banco">Banco <span class="req">*</span></label><select class="fi" id="f_banco" onchange="bancoMudou()"></select></div>
+        <div class="form-group"><label class="fl" for="f_agencia">Agência</label><input class="fi" id="f_agencia" oninput="prev()" placeholder="0001"/></div>
+        <div class="form-group"><label class="fl" for="f_tconta">Tipo de conta</label><select class="fi" id="f_tconta" onchange="contaMudou()"><option value="salario">Conta salário</option><option value="pj">Conta corrente PJ</option><option value="pf">Conta corrente PF</option><option value="pagamento">Conta de pagamento</option></select></div>
+      </div>
+      <div class="grid-2"><div class="form-group" id="wOutro" style="display:none"><label class="fl" for="f_outro">Nome do banco</label><input class="fi" id="f_outro" oninput="prev()" placeholder="Banco Tal S.A."/></div>
+        <div class="form-group"><label class="fl" for="f_fin_ac">Finalidade da conta</label><input class="fi" id="f_fin_ac" oninput="prev()"/></div></div>
+      <div class="kbd-note">Falta um banco? Cadastre em <a href="bancos.html" style="color:var(--accent)">Bancos</a> — ele aparece aqui com a agência.</div>
+    </div>
+
+    <div class="panel noprint" id="pDados" style="padding:1rem 1.1rem;margin-bottom:1rem">
+      <div class="panel-title" style="margin-bottom:.7rem"><span id="nDados">2</span> · Dados da carta</div>
+      <div class="grid-3">
+        <div class="form-group"><label class="fl" for="f_cargo">Cargo / vínculo (padrão) <span class="req">*</span></label><input class="fi" id="f_cargo" oninput="prev()" placeholder="colaborador(a)"/></div>
+        <div class="form-group"><label class="fl" for="f_ini" id="lIni">Início</label><input class="fi" type="date" id="f_ini" oninput="prev()"/></div>
+        <div class="form-group" id="wFim"><label class="fl" for="f_fim">Fim (vazio = vínculo atual)</label><input class="fi" type="date" id="f_fim" oninput="prev()"/></div>
+      </div>
+      <div class="grid-2" id="wAtest">
+        <div class="form-group"><label class="fl" for="f_carga">Carga horária / horário</label><input class="fi" id="f_carga" oninput="prev()" placeholder="30 horas semanais"/></div>
+        <div class="form-group"><label class="fl" for="f_fin_at">Finalidade do atestado</label><input class="fi" id="f_fin_at" oninput="prev()" placeholder="comprovação junto à instituição de ensino"/></div>
+      </div>
+      <div id="wRec">
+        <div class="form-group"><label class="fl" for="f_ativ">Atividades desempenhadas</label><textarea class="fi" id="f_ativ" rows="2" oninput="prev()" placeholder="atendimento ao cliente, rotinas administrativas..."></textarea></div>
+        <div class="form-group"><label class="fl" for="f_qual">Parágrafo de recomendação</label><textarea class="fi" id="f_qual" rows="3" oninput="prev()"></textarea></div>
+      </div>
+    </div>
+
+    <div class="panel noprint" style="padding:1rem 1.1rem;margin-bottom:1rem">
+      <div class="panel-title" style="margin-bottom:.4rem"><span id="nPes">3</span> · Pessoas <span class="c-muted" id="cntSel" style="font-weight:400;font-size:.76rem"></span></div>
+      <div class="kbd-note" style="margin-bottom:.6rem">Marque uma ou várias pessoas: sai uma carta para cada uma (lote). Cargo e datas do cadastro prevalecem sobre os padrões acima.</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem"><div class="search-box">🔍 <input id="qPes" placeholder="Buscar pessoa..." oninput="listarPessoas()" aria-label="Buscar pessoa"/></div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="marcarTodos(true)">Marcar todos</button><button class="btn btn-ghost btn-sm" type="button" onclick="marcarTodos(false)">Limpar</button><a class="btn btn-ghost btn-sm" href="clientes.html">➕ Cadastrar cliente</a></div>
+      <div class="grupo-pessoas" id="listaPes"></div>
+      <details style="margin-top:.7rem"><summary style="cursor:pointer;font-weight:700;font-size:.8rem">➕ Adicionar pessoa avulsa (sem cadastro)</summary>
+        <div class="grid-3" style="margin-top:.6rem"><div class="form-group"><label class="fl" for="a_nome">Nome</label><input class="fi" id="a_nome"/></div><div class="form-group"><label class="fl" for="a_cpf">CPF</label><input class="fi" id="a_cpf" oninput="maskCPF(this)"/></div><div class="form-group"><label class="fl" for="a_rg">RG</label><input class="fi" id="a_rg"/></div></div>
+        <div class="grid-3"><div class="form-group"><label class="fl" for="a_cargo">Cargo / vínculo</label><input class="fi" id="a_cargo"/></div><div class="form-group"><label class="fl" for="a_ini">Início</label><input class="fi" type="date" id="a_ini"/></div><div class="form-group"><label class="fl" for="a_fim">Fim</label><input class="fi" type="date" id="a_fim"/></div></div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="addAvulso()">Adicionar ao lote</button> <span id="chipsAv"></span></details>
+    </div>
+
+    <div class="panel noprint" style="padding:1rem 1.1rem;margin-bottom:1rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem"><div class="panel-title">👁 Prévia</div>
+        <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><select class="fi" id="pvSel" style="max-width:260px;display:none" onchange="prev()" aria-label="Pessoa da prévia"></select>
+        <button class="btn btn-primary" id="btnGerar" type="button" onclick="gerar()">✅ Gerar e salvar <span id="nGer"></span></button></div></div>
+      <div class="f-err" id="errs" role="alert"></div>
+      <div class="sheet-wrap noprint"><div id="pv"></div></div>
+    </div>
+
+    <div id="saida" style="display:none">
+      <div class="noprint" style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.4rem 0 .8rem"><div class="panel-title" id="saidaTit"></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn btn-primary" type="button" onclick="window.print()">🖨 Imprimir / salvar PDF</button><a class="btn btn-ghost" href="cartas.html">📋 Cartas emitidas</a><button class="btn btn-ghost" type="button" onclick="location.reload()">➕ Nova rodada</button></div></div>
+      <div class="sheet-wrap"><div id="folhas"></div></div>
+    </div>
+  </div>
+</div>
+</div>
+<div id="toast-ct"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onerror="void 0"></script>
+<script src="assets/cr-config.js"></script>
+<script src="assets/cab-carta.js"></script>
+<script src="assets/cr-demo.js"></script>
+<script src="assets/cr-auth.js"></script>
+<script src="assets/cr-utils.js"></script>
+<script src="assets/cab-app.js"></script>
+<script src="assets/cr-shell.js"></script>
+<script src="assets/cr-a11y.js"></script>
+<script>
+const TIPO = (new URLSearchParams(location.search).get('tipo') || 'recomendacao'), DOC = CAB.DOCS[TIPO] || CAB.DOCS.recomendacao, DT = CAB.DOCS[TIPO] ? TIPO : 'recomendacao';
+const $ = id => document.getElementById(id), val = id => ($(id) ? $(id).value.trim() : '');
+let MODELOS = [], BANCOS = [], PES = [], AV = [], SEL = new Set(), TEMP = null;
+const SUB = {
+  abertura_conta: 'Carta da empresa ao banco para abrir conta salário (ou outra conta) do colaborador — uma ou várias pessoas de uma vez.',
+  recomendacao: 'Carta de recomendação de colaborador ou estagiário, com atividades e parágrafo de recomendação editáveis.',
+  atestado: 'Atestado de vínculo, de conclusão de estágio ou de comparecimento, para uma ou várias pessoas.'
+};
+const QUAL_PADRAO = 'Durante todo o período, destacou-se pela responsabilidade, pontualidade e comprometimento, mantendo conduta ética e bom relacionamento com a equipe.';
+const FIN_AC = 'recebimento de salário e demais verbas de natureza trabalhista';
+
+function iniciarTela() {
+  $('wIco').textContent = DOC.ico; $('wTit').textContent = DOC.rot; $('wSub').textContent = SUB[DT]; $('crumb').textContent = DOC.rot; document.title = DOC.rot + ' · Orizon Cartas';
+  const ab = DT === 'abertura_conta', rec = DT === 'recomendacao', at = DT === 'atestado';
+  $('pBanco').style.display = ab ? '' : 'none'; $('wAtest').style.display = at ? '' : 'none'; $('wRec').style.display = rec ? '' : 'none'; $('wFim').style.display = ab ? 'none' : '';
+  $('nDados').textContent = ab ? '3' : '2'; $('nPes').textContent = ab ? '4' : '3';
+  $('lIni').textContent = ab ? 'Data de admissão (opcional)' : at ? 'Início (ou data do comparecimento)' : 'Início do vínculo';
+  if (ab) $('f_fin_ac').value = FIN_AC; if (rec) $('f_qual').value = QUAL_PADRAO;
+  $('f_data').value = CAB.hojeISO();
+}
+function modeloPara(tc) { return tc === 'salario' ? 'conta_salario' : tc === 'pf' ? 'pessoa_fisica' : 'empresa_banco'; }
+function preencherModelos() {
+  const ok = MODELOS.filter(m => DOC.modelos.includes(m.tipo) && m.ativo !== false).sort((a, b) => DOC.modelos.indexOf(a.tipo) - DOC.modelos.indexOf(b.tipo));
+  $('f_modelo').innerHTML = ok.map(m => '<option value="' + m.id + '" data-tipo="' + m.tipo + '">' + CAB.esc(m.nome) + '</option>').join('') || '<option value="">(nenhum modelo ativo)</option>';
+}
+function contaMudou() {
+  const t = modeloPara(val('f_tconta')), o = [...$('f_modelo').options].find(x => x.dataset.tipo === t); if (o) $('f_modelo').value = o.value;
+  const f = $('f_fin_ac'); if (f && (!f.value || f.value === FIN_AC || f.value === 'movimentação financeira')) f.value = val('f_tconta') === 'salario' ? FIN_AC : 'movimentação financeira';
+  prev();
+}
+function preencherBancos() {
+  $('f_banco').innerHTML = '<option value="">Selecione…</option>' + BANCOS.map(b => '<option value="' + b.id + '">' + CAB.esc(b.nome) + (b.agencia ? ' — Ag. ' + CAB.esc(b.agencia) : '') + (b.cidade ? ' · ' + CAB.esc(b.cidade) : '') + '</option>').join('') + '<option value="outro">Outro (digitar o nome)…</option>';
+}
+function bancoSel() { return BANCOS.find(b => String(b.id) === val('f_banco')) || null; }
+function bancoNome() { return val('f_banco') === 'outro' ? val('f_outro') : (bancoSel() || {}).nome || ''; }
+function bancoMudou() {
+  $('wOutro').style.display = val('f_banco') === 'outro' ? '' : 'none';
+  const b = bancoSel(), ag = $('f_agencia'); if (b && (!ag.value || ag.dataset.auto === ag.value)) { ag.value = b.agencia || ''; ag.dataset.auto = ag.value; }
+  prev();
+}
+function listarPessoas() {
+  const q = val('qPes').toLowerCase(), l = PES.filter(p => !q || (p.nome + ' ' + (p.vinculo || '')).toLowerCase().includes(q));
+  $('listaPes').innerHTML = l.length ? l.map(p => '<label class="pessoa"><input type="checkbox" ' + (SEL.has(p.id) ? 'checked' : '') + ' onchange="togglePessoa(' + p.id + ',this.checked)"/><span><b>' + CAB.esc(p.nome) + '</b> <small>' + CAB.mascararCPF(p.cpf) + (p.vinculo ? ' · ' + CAB.esc(p.vinculo) : '') + '</small></span></label>').join('')
+    : '<div class="empty" style="padding:1rem"><span>🧑</span>' + (PES.length ? 'Ninguém encontrado.' : 'Nenhum cliente cadastrado. Use “Cadastrar cliente” ou adicione uma pessoa avulsa.') + '</div>';
+  contar();
+}
+function togglePessoa(id, on) { on ? SEL.add(id) : SEL.delete(id); contar(); prev(); }
+function marcarTodos(on) { const q = val('qPes').toLowerCase(); PES.filter(p => !q || (p.nome + ' ' + (p.vinculo || '')).toLowerCase().includes(q)).forEach(p => on ? SEL.add(p.id) : SEL.delete(p.id)); listarPessoas(); prev(); }
+function addAvulso() {
+  const p = { id: 'av' + Date.now(), nome: val('a_nome'), cpf: CAB.soDig(val('a_cpf')), rg: val('a_rg'), vinculo: val('a_cargo'), inicio: val('a_ini'), fim: val('a_fim') };
+  if (!p.nome) return toast('Informe o nome da pessoa.', 'wrn'); AV.push(p); ['a_nome', 'a_cpf', 'a_rg', 'a_cargo', 'a_ini', 'a_fim'].forEach(i => $(i).value = ''); avChips(); contar(); prev();
+}
+function rmAvulso(id) { AV = AV.filter(p => p.id !== id); avChips(); contar(); prev(); }
+function avChips() { $('chipsAv').innerHTML = AV.map(p => '<span class="chip-lote">' + CAB.esc(p.nome) + ' <button type="button" aria-label="Remover" onclick="rmAvulso(\'' + p.id + '\')">✕</button></span>').join(''); }
+function lote() { return PES.filter(p => SEL.has(p.id)).concat(AV); }
+function contar() { const n = lote().length; $('cntSel').textContent = n ? '· ' + n + ' selecionada' + (n > 1 ? 's' : '') : ''; $('nGer').textContent = n > 1 ? '(' + n + ' cartas)' : ''; }
+
+function dadosDe(p) {
+  const ab = DT === 'abertura_conta';
+  return {
+    tipo_conta: ab ? val('f_tconta') : '', banco_nome: ab ? bancoNome() : '', agencia: ab ? val('f_agencia') : '',
+    cidade: val('f_cidade'), data: val('f_data'), razao_social: val('f_razao'), cnpj: val('f_cnpj'), endereco: val('f_end'), responsavel: val('f_resp'), cargo_responsavel: val('f_cargoresp'),
+    titular_nome: p.nome, cpf: p.cpf || '', rg: p.rg || '', cargo_vinculo: p.vinculo || val('f_cargo'),
+    finalidade: ab ? val('f_fin_ac') : val('f_fin_at'), poderes: '',
+    data_inicio: p.inicio || val('f_ini'), data_fim: ab ? '' : (p.fim || val('f_fim')), carga_horaria: val('f_carga'), atividades: val('f_ativ'), qualidades: val('f_qual')
+  };
+}
+function textoDe(d, numero) { const m = MODELOS.find(x => String(x.id) === val('f_modelo')); return m ? CAB.renderModelo(m.texto, CAB.montarVars(d, numero || '')) : ''; }
+function prev() {
+  const L = lote(), sel = $('pvSel');
+  sel.style.display = L.length > 1 ? '' : 'none';
+  if (L.length > 1) { const cur = sel.value; sel.innerHTML = L.map((p, i) => '<option value="' + i + '">' + CAB.esc(p.nome) + '</option>').join(''); if (cur && +cur < L.length) sel.value = cur; }
+  const p = L[L.length > 1 ? +sel.value || 0 : 0] || { nome: '' }, d = dadosDe(p);
+  $('pv').innerHTML = CAB.folhaHTML({ numero: '', texto: textoDe(d), dados: d }, { destacar: true });
+}
+function validarTudo(L) {
+  const erros = [], R = { salario: 1 };
+  L.forEach(p => { const d = dadosDe(p), e = CAB.validarDoc(DT, d), k = Object.keys(e); if (k.length) erros.push((p.nome || '(sem nome)') + ': ' + k.map(x => e[x] + ' [' + x + ']').join('; ')); });
+  return erros;
+}
+async function gerar() {
+  const L = lote(); $('errs').textContent = '';
+  if (!L.length) { $('errs').textContent = 'Marque ao menos uma pessoa ou adicione uma avulsa.'; return toast('Escolha a(s) pessoa(s).', 'wrn'); }
+  if (!val('f_modelo')) { $('errs').textContent = 'Não há modelo ativo para este tipo. Veja a tela Modelos.'; return; }
+  const er = validarTudo(L); if (er.length) { $('errs').innerHTML = er.map(x => '• ' + CAB.esc(x)).join('<br/>'); return toast('Há campos a corrigir.', 'wrn'); }
+  const faltando = []; L.forEach(p => { const d = dadosDe(p), m = MODELOS.find(x => String(x.id) === val('f_modelo')); CAB.variaveisFaltando(m.texto, CAB.montarVars(d, 'x')).forEach(v => { if (!faltando.includes(v)) faltando.push(v); }); });
+  if (faltando.length && !confirm('O modelo usa campos sem valor: ' + faltando.join(', ') + '.\nEles sairão entre colchetes na carta. Gerar mesmo assim?')) return;
+  const b = $('btnGerar'); b.disabled = true;
+  const loteId = L.length > 1 ? 'L' + Date.now().toString(36).toUpperCase() : null, ano = new Date().getFullYear(), feitas = [];
+  try {
+    for (const p of L) {
+      const rn = await _sb.rpc('cab_proximo_numero', { p_ano: ano }); if (rn.error) throw rn.error;
+      const numero = String(rn.data).replace(/^CAB/, DOC.pref), d = dadosDe(p), texto = textoDe(d, numero), codigo = CAB.gerarCodigo(), hash = await CAB.sha256(texto + '|' + numero + '|' + codigo);
+      const reg = { numero, tipo_doc: DT, titular_nome: p.nome, banco_nome: d.banco_nome || null, dados: d, texto, codigo, hash, lote: loteId, cancelada: false };
+      const ins = await _sb.from('cab_cartas').insert(reg); if (ins.error) throw ins.error;
+      feitas.push(reg);
+    }
+  } catch (e) { b.disabled = false; toast('Erro ao salvar: ' + (e.message || e), 'err'); if (feitas.length) mostrarSaida(feitas, true); return; }
+  logAcao('carta_emitida', DT + ' · ' + feitas.length + ' carta(s)' + (loteId ? ' · lote ' + loteId : ''));
+  b.disabled = false; mostrarSaida(feitas, false); toast(feitas.length + ' carta' + (feitas.length > 1 ? 's' : '') + ' gerada' + (feitas.length > 1 ? 's' : '') + ' ✓');
+}
+function mostrarSaida(feitas, parcial) {
+  $('saida').style.display = ''; $('saidaTit').textContent = (parcial ? 'Salvas até o erro: ' : '') + feitas.length + (feitas.length > 1 ? ' cartas' : ' carta') + ' · ' + feitas.map(c => c.numero).join(', ');
+  $('folhas').innerHTML = feitas.map(c => CAB.folhaHTML(c)).join('');
+  document.querySelectorAll('.noprint').forEach(e => { if (e.id === 'saida' || e.closest('#saida')) return; });
+  $('saida').scrollIntoView({ behavior: 'smooth' });
+}
+(async function () {
+  iniciarTela(); await crPronto();
+  try {
+    MODELOS = await CABApp.seedModelos(); preencherModelos();
+    const cf = await CABApp.config(); [['f_cidade', 'cidade'], ['f_razao', 'razao_social'], ['f_cnpj', 'cnpj'], ['f_end', 'endereco'], ['f_resp', 'responsavel'], ['f_cargoresp', 'cargo_responsavel']].forEach(([i, k]) => { if (cf[k]) $(i).value = k === 'cnpj' ? CAB.fmtCNPJ(cf[k]) : cf[k]; });
+    if (DT === 'abertura_conta') { const rb = await _sb.from('cab_bancos').select('*').order('nome', { ascending: true }); BANCOS = rb.data || []; preencherBancos(); contaMudou(); }
+    const rp = await _sb.from('cab_titulares').select('*').order('nome', { ascending: true }); PES = rp.data || [];
+  } catch (e) { toast('Erro ao carregar: ' + (e.message || e), 'err'); }
+  listarPessoas(); prev();
+})();
+</script>
+</body>
+</html>
