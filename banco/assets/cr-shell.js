@@ -4,7 +4,7 @@
     { n: 'Principal', si: '🏠', items: [['index.html', '🏠', 'Painel Geral']] },
     { n: 'Automático', si: '⚡', z: 'auto', items: [
       ['index-contratos.html', '📁', 'Painel de Contratos'],
-      ['novo-contrato.html', '➕', 'Novo Contrato (TCE / CLT)'],
+      ['novo-contrato.html', '➕', 'Novo Contrato (TCE)'],
       ['index-contratos.html#aguardando', '⏳', 'Aguardando assinatura'],
       ['index-contratos.html#assinados', '✅', 'Assinados (arquivo)'],
       ['vencimentos.html', '🗓️', 'Vencimentos'],

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<!-- ═══ FAVICON ═══ -->
+<link href="../imagens/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="../imagens/favicon-192x192.png" rel="icon" sizes="192x192" type="image/png"/>
+<link href="../imagens/icone.png" rel="shortcut icon" type="image/png"/>
+<link href="../imagens/icone.png" rel="apple-touch-icon"/>
+<link href="../imagens/site.webmanifest" rel="manifest"/>
+<title>Dashboard — Orizon Documentos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap"/>
+<link rel="stylesheet" href="assets/cr-core.css?v=20261128d"/>
+<style>
+.db-sub{font-size:.78rem;color:var(--muted);margin:-.2rem 0 1rem}
+.db-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:.9rem}
+.db-bars{padding:.9rem 1.1rem 1.1rem;display:flex;flex-direction:column;gap:.55rem}
+.db-row{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:.6rem;font-size:.74rem}
+.db-row .db-lbl{color:var(--muted);font-weight:700;white-space:nowrap}
+.db-row .db-track{height:10px;border-radius:99px;background:var(--card2,rgba(128,128,128,.15));overflow:hidden}
+.db-row .db-fill{display:block;height:100%;border-radius:99px;background:var(--accent);min-width:2px;transition:width .4s}
+.db-row .db-n{font-weight:900;text-align:right}
+.db-alerts{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:.9rem 1.1rem}
+.db-alert{border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem;text-decoration:none;color:inherit;display:block}
+.db-alert b{display:block;font-size:1.4rem;font-weight:900}
+.db-alert span{font-size:.64rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.db-alert:hover{border-color:var(--accent)}
+.db-num{font-family:var(--mono);font-size:.68rem;color:var(--accent);font-weight:800}
+@media(max-width:900px){.db-grid{grid-template-columns:1fr}.db-row{grid-template-columns:80px 1fr 30px}}
+</style>
+<script src="assets/cr-brand.js?v=20261128d"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="crSidebar"></aside>
+<div class="main">
+  <div class="mob-overlay" id="mobOverlay" onclick="closeSidebar()"></div>
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="mob-menu-btn" onclick="toggleSidebar()">☰</button>
+      <div class="tb-bc"><a href="index.html">Hub</a><span style="opacity:.3">›</span><strong>Dashboard</strong></div>
+    </div>
+    <div class="tb-right"></div>
+  </div>
+  <div class="content">
+    <div class="db-sub">Visão geral de contratos e cartas · atualizado ao abrir a página</div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-v c-accent" id="kContratos">—</div><div class="kpi-l">Contratos</div></div>
+      <div class="kpi"><div class="kpi-v c-blue" id="kMes">—</div><div class="kpi-l">Documentos este mês</div></div>
+      <div class="kpi"><div class="kpi-v c-orange" id="kAguard">—</div><div class="kpi-l">Aguardando assinatura</div></div>
+      <div class="kpi"><div class="kpi-v c-green" id="kAssin">—</div><div class="kpi-l">Assinados</div></div>
+      <div class="kpi"><div class="kpi-v c-accent" id="kCartas">—</div><div class="kpi-l">Cartas</div></div>
+      <div class="kpi"><div class="kpi-v c-muted" id="kEst">—</div><div class="kpi-l">Estágio <span id="kCltSub" style="opacity:.8"></span></div></div>
+    </div>
+
+    <div class="db-grid">
+      <div class="panel">
+        <div class="panel-hd"><span class="panel-title">📈 Contratos criados — últimos 6 meses</span></div>
+        <div class="db-bars" id="barMeses"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd"><span class="panel-title">🧭 Contratos por status</span></div>
+        <div class="db-bars" id="barStatus"></div>
+      </div>
+    </div>
+
+    <div class="db-grid">
+      <div class="panel">
+        <div class="panel-hd"><span class="panel-title">🗓️ Atenção</span><a class="btn btn-ghost btn-sm" href="vencimentos.html">Abrir Vencimentos</a></div>
+        <div class="db-alerts">
+          <a class="db-alert" href="vencimentos.html"><b id="aTer">0</b><span>Términos em 30 dias</span></a>
+          <a class="db-alert" href="vencimentos.html"><b id="aAni">0</b><span>Chegando aos 12 meses</span></a>
+          <a class="db-alert" href="vencimentos.html"><b id="aPar">0</b><span>Parados há 5+ dias</span></a>
+        </div>
+      </div>
+      <div class="panel" style="padding:0">
+        <div class="panel-hd"><span class="panel-title">⚡ Atalhos</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;padding:.9rem 1.1rem">
+          <a class="btn btn-primary btn-sm" href="novo-contrato.html">➕ Novo Contrato (TCE)</a>
+          <a class="btn btn-ghost btn-sm" href="index-contratos.html">📁 Painel de Contratos</a>
+          <a class="btn btn-ghost btn-sm" href="nova-carta.html">✉️ Nova Carta</a>
+          <a class="btn btn-ghost btn-sm" href="index-cartas.html">📋 Painel de Cartas</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:.9rem">
+      <div class="panel-hd"><span class="panel-title">🖊️ Contratos recentes</span><a class="btn btn-ghost btn-sm" href="index-contratos.html">Ver todos</a></div>
+      <div style="overflow:auto"><table>
+        <thead><tr><th>Nº</th><th>Candidato</th><th>Tipo</th><th>Status</th><th>Criado em</th></tr></thead>
+        <tbody id="tbRecentes"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+</div>
+<div id="toast-ct"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="assets/cr-config.js?v=20261128d"></script>
+<script src="assets/cr-auth.js?v=20261128d"></script>
+<script src="assets/cr-utils.js?v=20261128d"></script>
+<script src="assets/cr-shell.js?v=20261128d"></script>
+<script src="assets/cr-a11y.js?v=20261128d"></script>
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dia = s => { if (!s) return null; const m = String(s).slice(0, 10).split('-'); return new Date(+m[0], +m[1] - 1, +m[2]); };
+const HOJE = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+const dif = d => Math.round((d - HOJE) / 86400000);
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const STATUS = { enviado:['Aguardando','tag-orange','var(--orange)'], parcial:['Parcial','tag-blue','var(--blue,#60a5fa)'], assinado:['Assinado','tag-green','var(--green)'], cancelado:['Cancelado','tag-gray','var(--muted)'], rascunho:['Rascunho','tag-gray','var(--muted)'] };
+const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+const mesChave = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+
+function barras(el, itens) {
+  const max = Math.max(1, ...itens.map(i => i.n));
+  el.innerHTML = itens.map(i => `<div class="db-row"><span class="db-lbl">${esc(i.l)}</span><span class="db-track"><span class="db-fill" style="width:${(i.n / max * 100).toFixed(1)}%;${i.cor ? 'background:' + i.cor : ''}"></span></span><span class="db-n">${i.n}</span></div>`).join('');
+}
+
+function render(ct, cartas) {
+  const agora = new Date(), mesAtual = mesChave(agora);
+  const noMes = l => l.filter(x => x.criado_em && mesChave(new Date(x.criado_em)) === mesAtual).length;
+  const contar = st => ct.filter(c => c.status === st).length;
+  const est = ct.filter(c => c.tipo !== 'clt').length, clt = ct.filter(c => c.tipo === 'clt').length;
+
+  set('kContratos', ct.length);
+  set('kMes', noMes(ct) + noMes(cartas));
+  set('kAguard', contar('enviado') + contar('parcial'));
+  set('kAssin', contar('assinado'));
+  set('kCartas', cartas.length);
+  set('kEst', est);
+  set('kCltSub', clt ? '· ' + clt + ' CLT' : '');
+
+  // últimos 6 meses
+  const ms = [];
+  for (let k = 5; k >= 0; k--) { const d = new Date(agora.getFullYear(), agora.getMonth() - k, 1); ms.push({ ch: mesChave(d), l: MESES[d.getMonth()] + '/' + String(d.getFullYear()).slice(2), n: 0 }); }
+  ct.forEach(c => { if (!c.criado_em) return; const m = ms.find(x => x.ch === mesChave(new Date(c.criado_em))); if (m) m.n++; });
+  barras(document.getElementById('barMeses'), ms);
+
+  // por status
+  barras(document.getElementById('barStatus'), ['enviado', 'parcial', 'assinado', 'cancelado'].map(k => ({ l: STATUS[k][0], n: contar(k), cor: STATUS[k][2] })));
+
+  // atenção (mesma regra da página Vencimentos, janela 30 dias / parado 5 dias)
+  const vivos = ct.filter(c => c.status !== 'cancelado');
+  const vigentes = vivos.filter(c => c.tipo_mov !== 'rescisao' && !window.movSuperado(ct, c));
+  const ter = vigentes.filter(c => dia(c.periodo_fim) && c.status === 'assinado' && dif(dia(c.periodo_fim)) <= 30).length;
+  const ani = vigentes.filter(c => {
+    if (c.tipo !== 'estagio' || c.status !== 'assinado') return false;
+    const ini = dia(window.movRaiz(ct, c).periodo_inicio); if (!ini) return false;
+    const d = new Date(ini.getFullYear() + 1, ini.getMonth(), ini.getDate()), n = dif(d);
+    return n <= 30 && n >= -365 && (!dia(c.periodo_fim) || dia(c.periodo_fim) >= d);
+  }).length;
+  const par = vivos.filter(c => (c.status === 'enviado' || c.status === 'parcial') && c.criado_em && Math.floor((Date.now() - new Date(c.criado_em)) / 86400000) >= 5).length;
+  set('aTer', ter); set('aAni', ani); set('aPar', par);
+
+  // recentes
+  const rec = ct.slice().sort((a, b) => new Date(b.criado_em || 0) - new Date(a.criado_em || 0)).slice(0, 8);
+  document.getElementById('tbRecentes').innerHTML = rec.length ? rec.map(c => {
+    const st = STATUS[c.status] || [c.status || '—', 'tag-gray'];
+    return `<tr><td class="db-num">${esc(c.numero_contrato || '—')}</td><td><strong>${esc(c.nome_candidato || c.titulo || '—')}</strong><div style="font-size:.68rem;color:var(--muted)">${esc(c.empresa || '')}</div></td><td>${c.tipo === 'clt' ? '💼 CLT' : '🎓 Estágio'}</td><td><span class="tag ${st[1]}">${esc(st[0])}</span></td><td>${c.criado_em ? new Date(c.criado_em).toLocaleDateString('pt-BR') : '—'}</td></tr>`;
+  }).join('') : `<tr><td colspan="5"><div class="empty"><span>🖊️</span>Nenhum contrato ainda.</div></td></tr>`;
+}
+
+(async () => {
+  await new Promise(r => { const t = setInterval(() => { if (window._sb) { clearInterval(t); r(); } }, 80); });
+  let ct = [], cartas = [];
+  try {
+    const [a, b] = await Promise.all([
+      window._sb.from('cr_contratos').select('*'),
+      window._sb.from('cr_cartas').select('id,criado_em,status')
+    ]);
+    if (a.error) throw a.error;
+    ct = a.data || []; cartas = (b && b.data) || [];
+  } catch (e) {
+    console.error('dashboard', e);
+    if (window.toast) toast('Erro ao carregar o dashboard', 'err');
+  }
+  render(ct, cartas);   // sempre preenche (mesmo vazio) para o painel principal sair do "—"
+  try { const { data: { user } } = await window._sb.auth.getUser(); if (user && window.populateUser) populateUser(user); } catch (e) {}
+})();
+</script>
+</body>
+</html>
