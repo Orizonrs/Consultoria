@@ -455,6 +455,12 @@ body:not(.app-ativo) #mob-overlay{
 .hc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem;}
 .hc-card{text-align:left;background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:1.1rem 1.2rem 1rem;min-width:0;}
 .hc-wide{grid-column:span 2;}
+.hc-full{grid-column:1/-1;}
+.hc-heat text{font-size:11px;}
+.hc-cell{stroke:var(--card);stroke-width:2;}
+.hc-leg{display:flex;gap:12px;flex-wrap:wrap;margin-top:.5rem;font-size:.64rem;color:var(--muted);}
+.hc-leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;}
+
 .hc-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap;}
 .hc-head b{font-size:.72rem;font-weight:800;color:var(--text);}
 .hc-head span{font-size:.62rem;color:var(--muted);}
@@ -2463,6 +2469,18 @@ html[data-theme="light"]{--border:#c4c9d2;--border2:#8e96a3;}
                   <div class="hc-head"><b>Origem dos candidatos</b><span>por tipo</span></div>
                   <div id="hcOrigem"><div class="hc-empty">Carregando…</div></div>
                 </div>
+                <div class="hc-card hc-wide">
+                  <div class="hc-head"><b>Este mês × mês anterior</b><span>candidatos acumulados</span></div>
+                  <div id="hcComp"><div class="hc-empty">Carregando…</div></div>
+                </div>
+                <div class="hc-card">
+                  <div class="hc-head"><b>Mapa de calor semanal</b><span>dia e turno</span></div>
+                  <div id="hcCalor"><div class="hc-empty">Carregando…</div></div>
+                </div>
+                <div class="hc-card hc-full">
+                  <div class="hc-head"><b>Contratações por mês</b><span>últimos 6 meses</span></div>
+                  <div id="hcContr"><div class="hc-empty">Carregando…</div></div>
+                </div>
               </div>
             </div>
 
@@ -3255,6 +3273,49 @@ function _hcLinha(el, dias){
   const dots=dias.map((d,i)=>`<circle class="hc-dot" cx="${pts[i][0]}" cy="${pts[i][1]}" r="3.5"><title>${d.lbl}: ${d.v} candidato${d.v===1?'':'s'}</title></circle>`).join('');
   el.innerHTML=`<svg class="hc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Candidatos avaliados por dia"><defs><linearGradient id="hcGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--blue)" stop-opacity=".35"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient></defs>${grade}<path d="${area}" fill="url(#hcGrad)"/><path d="${linha}" fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${rot}</svg>`;
 }
+
+function _hcMesLbl(d){ return d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''); }
+function _hcComparativo(el, base){
+  const hoje=new Date(), ma=new Date(hoje.getFullYear(),hoje.getMonth(),1), mp=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
+  const diasMp=new Date(ma.getFullYear(),ma.getMonth(),0).getDate(), diasMa=new Date(ma.getFullYear(),ma.getMonth()+1,0).getDate();
+  const N=Math.max(diasMp,diasMa), a=new Array(N).fill(0), b=new Array(N).fill(0);
+  base.forEach(c=>{ if(!c.criado_em) return; const d=new Date(c.criado_em);
+    if(d.getFullYear()===ma.getFullYear()&&d.getMonth()===ma.getMonth()) a[d.getDate()-1]++;
+    else if(d.getFullYear()===mp.getFullYear()&&d.getMonth()===mp.getMonth()) b[d.getDate()-1]++; });
+  const cum=arr=>{let s=0;return arr.map(v=>s+=v);};
+  const A=cum(a).slice(0,hoje.getDate()), B=cum(b).slice(0,diasMp);
+  const totA=A[A.length-1]||0, totB=B[B.length-1]||0;
+  if(!totA && !totB){ el.innerHTML='<div class="hc-empty">Sem dados nesses dois meses</div>'; return; }
+  const W=600,H=200,L=30,Rr=10,T=12,Bt=28, iw=W-L-Rr, ih=H-T-Bt, mx=Math.max(4,totA,totB), step=Math.ceil(mx/4), top=step*4;
+  const x=i=>L+iw*i/(N-1), y=v=>T+ih-ih*v/top;
+  let grade='';
+  for(let k=0;k<=4;k++){ const v=k*step, yy=y(v); grade+=`<line class="hc-grid-line" x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${v}</text>`; }
+  const pl=arr=>arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  const xl=[1,8,15,22,N].map(d=>`<text x="${x(d-1)}" y="${H-8}" text-anchor="middle">${d}</text>`).join('');
+  el.innerHTML=`<svg class="hc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Comparativo de candidatos acumulados">${grade}<path d="${pl(B)}" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="5 4"/><path d="${pl(A)}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${xl}</svg><div class="hc-leg"><span><i style="background:var(--blue)"></i>${_hcMesLbl(ma)}: ${totA}</span><span><i style="background:var(--muted)"></i>${_hcMesLbl(mp)}: ${totB}</span></div>`;
+}
+function _hcCalor(el, base){
+  const dias=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'], tur=['Manhã','Tarde','Noite'];
+  const m=dias.map(()=>[0,0,0]); let mx=0, tot=0;
+  base.forEach(c=>{ if(!c.criado_em) return; const d=new Date(c.criado_em), di=(d.getDay()+6)%7, h=d.getHours(), ti=h<12?0:(h<18?1:2); mx=Math.max(mx,++m[di][ti]); tot++; });
+  if(!tot){ el.innerHTML='<div class="hc-empty">Sem dados ainda</div>'; return; }
+  const cw=34, ch=30, ox=56, oy=4; let s='';
+  m.forEach((col,i)=>col.forEach((v,j)=>{ const op=(0.08+0.92*v/mx).toFixed(2);
+    s+=`<rect class="hc-cell" x="${ox+i*cw}" y="${oy+j*ch}" width="${cw}" height="${ch}" rx="6" fill="var(--blue)" fill-opacity="${op}"><title>${dias[i]} · ${tur[j]}: ${v}</title></rect>`; }));
+  dias.forEach((d,i)=>{ s+=`<text x="${ox+i*cw+cw/2}" y="${oy+3*ch+16}" text-anchor="middle">${d}</text>`; });
+  tur.forEach((n,j)=>{ s+=`<text x="0" y="${oy+j*ch+ch/2+4}">${n}</text>`; });
+  el.innerHTML=`<svg class="hc-svg hc-heat" viewBox="0 0 ${ox+7*cw} ${oy+3*ch+24}" role="img" aria-label="Mapa de calor de candidatos por dia da semana e turno">${s}</svg>`;
+}
+function _hcBarras(el, meses){
+  const tot=meses.reduce((s,m)=>s+m.v,0);
+  if(!tot){ el.innerHTML='<div class="hc-empty">Nenhuma contratação nesse período</div>'; return; }
+  const W=900,H=190,L=30,Rr=10,T=14,B=30, iw=W-L-Rr, ih=H-T-B, mx=Math.max(4,...meses.map(m=>m.v)), step=Math.ceil(mx/4), top=step*4, bw=Math.min(70,iw/meses.length*0.5);
+  let g='',bars='';
+  for(let k=0;k<=4;k++){ const v=k*step, yy=T+ih-ih*v/top; g+=`<line class="hc-grid-line" x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${v}</text>`; }
+  meses.forEach((m,i)=>{ const cx=L+iw*(i+0.5)/meses.length, h=ih*m.v/top, last=i===meses.length-1;
+    bars+=`<rect x="${cx-bw/2}" y="${T+ih-h}" width="${bw}" height="${h}" rx="5" fill="var(--blue)" fill-opacity="${last?1:.55}"><title>${m.lbl}: ${m.v}</title></rect><text x="${cx}" y="${T+ih-h-6}" text-anchor="middle" style="fill:var(--text)">${m.v||''}</text><text x="${cx}" y="${H-10}" text-anchor="middle">${m.lbl}</text>`; });
+  el.innerHTML=`<svg class="hc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Contratações por mês">${g}${bars}</svg>`;
+}
 async function carregarGraficos(forcar){
   if(!forcar && Date.now()-_hcUltimo < 20000) return;
   _hcUltimo = Date.now();
@@ -3280,8 +3341,10 @@ async function carregarGraficos(forcar){
       {nome:'Candidaturas',v:base.length,cor:'var(--blue)'},
       {nome:'Banco geral',v:cands.length-base.length,cor:'var(--purple)'}
     ],'avaliados');
+    _hcComparativo(document.getElementById('hcComp'), base);
+    _hcCalor(document.getElementById('hcCalor'), base);
   }catch(e){
-    ['hcDias','hcPorVaga','hcOrigem'].forEach(i=>{const el=document.getElementById(i); if(el) el.innerHTML='<div class="hc-empty">Não foi possível carregar</div>';});
+    ['hcDias','hcPorVaga','hcOrigem','hcComp','hcCalor'].forEach(i=>{const el=document.getElementById(i); if(el) el.innerHTML='<div class="hc-empty">Não foi possível carregar</div>';});
   }
   try{
     const r2 = await fetch(`${SUPABASE_URL}/rest/v1/vagas?select=id,status`,{headers:_hcHdr()});
@@ -3293,6 +3356,18 @@ async function carregarGraficos(forcar){
       {nome:'Encerradas',v:enc,cor:'var(--orange)'}
     ],'vagas');
   }catch(e){ const el=document.getElementById('hcVagas'); if(el) el.innerHTML='<div class="hc-empty">Não foi possível carregar</div>'; }
+  try{
+    const r3 = await fetch(`${SUPABASE_URL}/rest/v1/contratados?select=*&limit=2000`,{headers:_hcHdr()});
+    const con = await r3.json();
+    if(!Array.isArray(con)) throw 0;
+    const el=document.getElementById('hcContr'), campos=['data_contratacao','data_admissao','criado_em','created_at','data'];
+    const campo = con.length ? campos.find(c=>con.some(x=>x[c])) : campos[0];
+    if(con.length && !campo){ el.innerHTML='<div class="hc-empty">Os registros de contratados não têm campo de data</div>'; return; }
+    const meses=[]; const idx={};
+    for(let i=5;i>=0;i--){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-i); idx[d.getFullYear()+'-'+d.getMonth()]=meses.length; meses.push({v:0,lbl:_hcMesLbl(d)}); }
+    con.forEach(x=>{ let d=x[campo]; if(!d) return; if(typeof d==='string'&&/^\d{2}\/\d{2}\/\d{4}/.test(d)){ const q=d.split('/'); d=new Date(+q[2].slice(0,4),+q[1]-1,+q[0]); } else d=new Date(d); const k=d.getFullYear()+'-'+d.getMonth(); if(k in idx) meses[idx[k]].v++; });
+    _hcBarras(el, meses);
+  }catch(e){ const el=document.getElementById('hcContr'); if(el) el.innerHTML='<div class="hc-empty">Não foi possível carregar</div>'; }
 }
 
 // ══════════════════════════════════════════
