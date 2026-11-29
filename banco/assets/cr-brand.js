@@ -9,9 +9,6 @@
     nome: NOME,                          // nome completo (documentos, títulos, textos)
     marca: 'Orizon',                     // 1ª parte do nome (a 2ª sai destacada em cor: "Consultoria e Gestão")
     sufixo: 'Consultoria e Gestão',
-    sistema: 'Cartas de Conta',
-    // Rodapé das cartas impressas: preencha com os dados oficiais (vazio = a linha não aparece)
-    cnpj: '', endereco: '', email: '', telefone: '',
     logo: LOGO,
     favicon: FAVICON_32,
     // Nomes usados antes da troca. Contratos/cartas já gravados e links já enviados ainda carregam estes valores.
@@ -19,7 +16,7 @@
   };
   function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
   // true se o texto é o nome da própria empresa (novo ou antigo) — use no lugar de comparar com texto fixo.
-  B.ehEmpresa = function (nome) {
+  B.ehOrizon = function (nome) {
     var n = norm(nome); if (!n) return false;
     if (n === norm(NOME)) return true;
     for (var i = 0; i < B.nomesAntigos.length; i++) if (n === norm(B.nomesAntigos[i])) return true;
@@ -29,6 +26,7 @@
   function favicon() {
     try {
       var h = document.head; if (!h) return;
+      if (h.querySelector('link[rel~="icon"][href*="imagens/"]')) return;   // bloco padrão de favicon já está no <head>
       var old = h.querySelectorAll('link[rel~="icon"],link[rel="shortcut icon"],link[rel="apple-touch-icon"]');
       for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
       [['icon', LOGO, '48x48'], ['icon', FAVICON_32, '32x32'], ['apple-touch-icon', LOGO, '48x48']].forEach(function (a) {
@@ -41,7 +39,6 @@
     var imgs = (raiz || document).querySelectorAll('img[data-cr-logo]');
     for (var i = 0; i < imgs.length; i++) { imgs[i].src = LOGO; if (!imgs[i].alt) imgs[i].alt = NOME; }
   };
-  B.ehOrizon = B.ehEmpresa; // nome antigo, mantido por compatibilidade
   favicon();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { B.aplicar(); }); else B.aplicar();
 })();
