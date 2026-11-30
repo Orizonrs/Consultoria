@@ -270,7 +270,7 @@
     [data-theme="light"] .vaga-actions-divider{background:#c7ccd6;}
     .vaga-btn-toggle{background:#60a5fa;color:#0c1e3d;border-color:#60a5fa;cursor:pointer;font-family:inherit;font-weight:700;width:100%;padding:10px 8px;}
     .vaga-btn-toggle:hover{background:#3b82f6;border-color:#3b82f6;color:#fff;}
-    .vaga-btn-toggle svg{transition:transform .2s;}
+    .vaga-btn-toggle svg{transition:transform .3s ease;}
     .vaga-btn-toggle[aria-expanded="true"] svg{transform:rotate(180deg);}
     .vaga-detalhes{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
     .vaga-detalhes.aberto{display:block;}
@@ -403,7 +403,9 @@
       .hero-tipo-chip{padding:4px 9px;font-size:11px;}
       .hero-tipos-label{font-size:10px;}
       .header-inner{padding:0 12px;}
-      .vaga-top{flex-direction:column;}
+      .vaga-top{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;gap:10px;}
+      .vaga-top>div{flex:1 1 auto;min-width:0;}
+      .vaga-top .vaga-area-chip{flex:0 0 auto;max-width:44%;white-space:normal;text-align:center;line-height:1.25;padding:5px 10px;font-size:10px;}
       .search-box,.search-box.city-box{min-width:100%;flex:1 1 100%;}
       .toggle-encerradas{width:100%;}
       .vaga-countdown-label{font-size:11px;}
@@ -14033,16 +14035,50 @@ function renderStatsPorTipo(ativasList) {
   }).join("");
 }
 
+// Transição suave de abrir/fechar os detalhes da vaga ("Ver mais" / "Ver menos")
+function animarDetalhes(el, abrir) {
+  if (el._anim) { el._anim.cancel(); el._anim = null; }
+  const reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduzir || !el.animate) { el.classList.toggle("aberto", abrir); return; }
+  if (abrir) el.classList.add("aberto");
+  const cs = getComputedStyle(el);
+  const cheio = {
+    height: el.getBoundingClientRect().height + "px",
+    opacity: 1,
+    marginTop: cs.marginTop,
+    paddingTop: cs.paddingTop,
+    paddingBottom: cs.paddingBottom
+  };
+  const zero = { height: "0px", opacity: 0, marginTop: "0px", paddingTop: "0px", paddingBottom: "0px" };
+  const frames = abrir ? [zero, cheio] : [cheio, zero];
+  const prevOverflow = el.style.overflow;
+  el.style.overflow = "hidden";
+  const anim = el.animate(frames, { duration: abrir ? 380 : 300, easing: "cubic-bezier(.4,0,.2,1)" });
+  el._anim = anim;
+  anim.onfinish = () => {
+    el._anim = null;
+    el.style.overflow = prevOverflow;
+    if (!abrir) el.classList.remove("aberto");
+  };
+  anim.oncancel = () => { el.style.overflow = prevOverflow; };
+}
+
 document.getElementById("vagas-list").addEventListener("click", e => {
   const btn = e.target.closest(".btn-toggle-detalhes");
   if (!btn) return;
   const alvo = document.getElementById(btn.dataset.target);
   if (!alvo) return;
-  const aberto = alvo.classList.toggle("aberto");
+  const aberto = !alvo.classList.contains("aberto");
+  animarDetalhes(alvo, aberto);
   btn.setAttribute("aria-expanded", aberto ? "true" : "false");
-  btn.innerHTML = aberto
-    ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg> Ver menos`
-    : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg> Ver mais`;
+  // mantém o ícone (para o giro da setinha animar) e troca só o texto
+  const seta = btn.querySelector("svg");
+  if (seta) {
+    while (seta.nextSibling) seta.nextSibling.remove();
+    btn.appendChild(document.createTextNode(aberto ? " Ver menos" : " Ver mais"));
+  } else {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg> ' + (aberto ? "Ver menos" : "Ver mais");
+  }
 });
 
 document.getElementById("filtro-area").addEventListener("change", e => {
