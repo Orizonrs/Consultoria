@@ -14481,7 +14481,7 @@ renderVagas();
   if(!hero) return;
   var alvosH=[document.querySelector('header'),hero].filter(Boolean); /* só header e topo mudam; a página inteira não recalcula */
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if(window.matchMedia && window.matchMedia('(max-width:768px), (hover:none)').matches) return;
+  var celular=!!(window.matchMedia && window.matchMedia('(max-width:768px), (hover:none)').matches); /* no celular atualiza menos vezes por segundo, para poupar bateria */
   var PERIODO=45000;          // tempo de uma volta completa, em ms
   var CENTRO=230, AMPLITUDE=80; // matiz oscila entre 150 (verde) e 310 (rosa)
   var ang=Math.asin((180-CENTRO)/AMPLITUDE); // começa no verde-água de sempre (matiz 180)
@@ -14489,7 +14489,7 @@ renderVagas();
   function passo(ts){
     if(ultimo) ang+=2*Math.PI*(ts-ultimo)/PERIODO;
     ultimo=ts;
-    if(ts-ultimoDesenho>=60){
+    if(ts-ultimoDesenho>=(celular?120:60)){
       ultimoDesenho=ts;
       var hv=(CENTRO+AMPLITUDE*Math.sin(ang)).toFixed(1);
       for(var k=0;k<alvosH.length;k++) alvosH[k].style.setProperty('--h',hv);
