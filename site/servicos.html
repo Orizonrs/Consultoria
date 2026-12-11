@@ -6062,7 +6062,7 @@ html body.dark-mode #modelos-container .md-card{background:linear-gradient(180de
     if(typeof syncHide==='function')syncHide();
     if(scroll)setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'start'});},60);
   }
-  /* padrão: Modelo 01 (Serviço completo) já vem selecionado e aberto */
+  /* padrão: Modelo 01 (Serviço completo) já vem selecionado e aberto, no desktop e no celular */
   function initDefault(){var h=(location.hash||'').slice(1);if(ids.indexOf(h)>-1){closeAll();return;}openOne('sec-servicos-orizon',false);}
   initDefault();
   /* seletor de modelo no rodapé de cada seção */
@@ -12470,5 +12470,88 @@ html body .hv.hv.hv .hv-bt.hv-bt.hv-bt{height:38px!important;font-size:.74rem!im
   if(window.ResizeObserver)btns.forEach(function(b){new ResizeObserver(all).observe(b)});
 })();
 </script>
+<script id="sr-eq-alinha">
+/* Gráfico de barras (Sinal ao vivo): move o gráfico para cima OU para baixo, em qualquer largura de tela, até a linha-base ficar alinhada com a linha dos pontinhos do card da esquerda. Para desfazer, apague este bloco. */
+(function(){
+  var right=document.querySelector('.sr-split-right');
+  var base=document.querySelector('.sr-eq-baseline');
+  var dots=document.getElementById('srDots');
+  if(!right||!base||!dots)return;
+  function centro(el){var r=el.getBoundingClientRect();return (r.top+r.bottom)/2;}
+  function alinha(){
+    right.style.transform='none';
+    var d=centro(base)-centro(dots);
+    right.style.transform=Math.abs(d)>0.4?'translateY('+(-d).toFixed(1)+'px)':'none';
+  }
+  window.addEventListener('resize',alinha);
+  window.addEventListener('orientationchange',alinha);
+  window.addEventListener('load',alinha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(alinha);
+  alinha();setTimeout(alinha,400);setTimeout(alinha,1500);
+  if(window.ResizeObserver){var ro=new ResizeObserver(alinha);ro.observe(document.getElementById('srSplit'));var l=document.querySelector('.sr-split-left');if(l)ro.observe(l);}
+})();
+</script>
+<style id="md-switch-off">
+/* "Mudar de modelo" (botões Modelo 01-04 no fim de cada seção) DESATIVADO. O botão "Ocultar" continua. Para reativar, apague este bloco. */
+html body .md-switch-lbl,html body .md-switch-row{display:none !important}
+</style>
+<style id="md-alinha-universal">
+/* ALINHAMENTO UNIVERSAL dos cards de modelo (celular, tablet e desktop): o card selecionado não sobe mais 3px, então todos os cards ficam na mesma linha de topo e de base, com ou sem seleção. O destaque do selecionado continua (borda + brilho). Para desfazer, apague este bloco. */
+html body #modelos-container .md-grid{align-items:stretch !important}
+html body #modelos-container .md-step{align-self:stretch !important}
+html body #modelos-container .md-card,
+html body #modelos-container .md-card.md-active,
+html body #modelos-container .md-card:hover{transform:none !important;margin-top:0 !important;margin-bottom:0 !important}
+</style>
+<style id="largura-padrao-containers">
+/* LARGURA PADRÃO: todas as seções (cidades, somos consultores, modelos, serviços, cards com foto, downloads) usam a MESMA largura e as MESMAS margens laterais em qualquer tela: até 600px = 12px, 601-768px = 19,2px, acima = 32px, centralizadas e com no máximo 1280px. O FAQ acompanha as mesmas bordas. Para desfazer, apague este bloco. */
+html body{--pad-std:12px}
+@media (min-width:601px){html body{--pad-std:19.2px}}
+@media (min-width:769px){html body{--pad-std:32px}}
+html body section.content-section.content-section,
+html body section.content-section#sec-cidades-atendidas,
+html body section.content-section#sec-somos-consultores,
+html body section.content-section#sec-modelos-orizon,
+html body section.content-section#sec-servicos-orizon,
+html body section.content-section#sec-servicos-cards-foto,
+html body section.content-section#sec-downloads{
+  width:100% !important;max-width:1280px !important;box-sizing:border-box !important;
+  margin-left:auto !important;margin-right:auto !important;
+  padding-left:var(--pad-std) !important;padding-right:var(--pad-std) !important;
+}
+html body .faqA-wrap{
+  box-sizing:border-box !important;
+  padding-left:max(var(--pad-std),calc((100% - 1280px)/2 + var(--pad-std))) !important;
+  padding-right:max(var(--pad-std),calc((100% - 1280px)/2 + var(--pad-std))) !important;
+}
+</style>
+<style id="dl-media-largura-padrao">
+/* Card ilustrado "Documentação & Contratos" (Materiais para Download): quando fica empilhado acima da lista (até 860px), ocupa a MESMA largura da lista e dos demais containers, sem o limite de 420px e sem ficar centralizado mais estreito. Altura limitada para não ficar gigante em tablet. Para desfazer, apague este bloco. */
+@media (max-width:860px){
+  html body .downloads-section-wrap.dl-split .dl-media{
+    width:100% !important;max-width:none !important;margin:0 !important;
+    aspect-ratio:auto !important;height:clamp(230px,42vw,320px) !important;
+  }
+}
+</style>
+<style id="borda-1px-padrao">
+/* BORDA PADRÃO: todos os cards e containers (download, modelo, foto, ilustrado, mapa, radar, accordions) com borda de 1px, no modo claro e no escuro, em qualquer tela. Só a espessura muda; cores e brilho continuam. Para desfazer, apague este bloco. */
+html body .download-card.download-card.download-card.download-card.download-card,
+html body .download-card.download-card.download-card.download-card.download-card:hover,
+html body .mission-section .download-card.download-card.download-card.download-card,
+html body.dark-mode .mission-section .download-card.download-card.download-card.download-card,
+html body.dark-mode .mission-section .download-card.download-card.download-card.download-card:hover,
+html body:not(.dark-mode) .mission-section .download-card.download-card.download-card.download-card:hover,
+html body .dl-media,
+html body .downloads-accordion,
+html body .ia-photo-card-face,
+html body .md-card,
+html body .md-card.md-active,
+html body .orizon-map-wrap,
+html body .sr-detail,
+html body .sr-panel,
+html body .content-container,
+html body .highlight-box{border-width:1px !important}
+</style>
 </body>
 </html>
