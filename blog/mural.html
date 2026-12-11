@@ -108,6 +108,8 @@
     .search-box input{width:100%;background:var(--white);border:1.5px solid var(--border);color:var(--text);padding:11px 14px 11px 40px;border-radius:10px;font-size:14px;font-family:inherit;}
     .search-box input:focus{outline:none;border-color:var(--brand);}
     .search-box svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none;}
+    /* ícones dos filtros (cidades, empresas, áreas, tipos): ficam por cima do botão, que antes cobria o SVG */
+    .search-box.filtro-select > svg{z-index:2;opacity:.8;color:var(--text-2);}
     .search-box.city-box{flex:0 0 auto;min-width:190px;}
     .search-box select{width:100%;background:var(--white) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%239aa3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>') no-repeat right 14px center/14px 14px;border:1.5px solid var(--border);color:var(--text);padding:11px 36px 11px 40px;border-radius:10px;font-size:14px;font-family:inherit;appearance:none;-webkit-appearance:none;-moz-appearance:none;cursor:pointer;transition:border-color .2s;}
     .search-box select:hover{border-color:#3a4358;}
@@ -199,9 +201,11 @@
     .cal-footer-apply:disabled{opacity:.4;cursor:default;}
     @media(max-width:768px),(pointer:coarse){
       .date-box{width:100%;flex:1 1 100%;}
+      /* Calendário no celular: fixo e centralizado na tela (nunca corta em cima, embaixo nem nas laterais) */
       .cal-popup{
-        width:min(340px,calc(100vw - 24px));left:0;right:0;margin:0 auto;
-        max-height:min(440px,70vh);
+        position:fixed;top:0;bottom:0;left:0;right:0;margin:auto;height:fit-content;
+        width:min(340px,calc(100vw - 24px));
+        max-height:min(520px,calc(100vh - 24px));max-height:min(520px,calc(100dvh - 24px));
         background:var(--cal-mobile-bg);
         color:var(--text-strong);
       }
@@ -210,7 +214,7 @@
     }
 
     /* MAIN */
-    .main{max-width:1200px;margin:0 auto;padding:24px 24px 60px;display:grid;grid-template-columns:1fr 320px;gap:48px;}
+    .main{max-width:1200px;margin:0 auto;padding:24px 24px 60px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;}
     .section-heading{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--brand);margin-bottom:20px;display:flex;align-items:center;gap:8px;}
     .section-heading::after{content:'';flex:1;height:1px;background:var(--border);}
 
@@ -393,7 +397,8 @@
       .toolbar{padding:16px 16px 0;}
       .search-box.city-box{min-width:140px;flex:1 1 140px;}
       .date-box{min-width:140px;flex:1 1 140px;}
-      .main{grid-template-columns:1fr !important;padding:24px 16px;gap:32px;}
+      .main{grid-template-columns:minmax(0,1fr) !important;padding:24px 16px;gap:32px;}
+      .main > *{min-width:0;}
       .vaga-card{padding:18px;}
       .vaga-actions{justify-content:center;}
     }
@@ -942,6 +947,35 @@
     .aviso-strip{padding:0;}
     .aviso-painel{padding-top:40px;padding-bottom:14px;}
     @media(max-width:600px){.aviso-painel{padding-top:32px;padding-bottom:6px;}}
+    /* lupa dentro do campo de busca dos painéis de filtro */
+    .filtro-select-search{position:relative;}
+    .search-box .filtro-select-search > svg{position:absolute;left:23px;top:50%;transform:translateY(-50%);width:15px;height:15px;opacity:.65;pointer-events:none;z-index:2;color:var(--text-2);}
+    .filtro-select-search-input{padding-left:38px !important;}
+    /* BARRA DE ROLAGEM: branca no modo escuro e preta no claro (barra, trilho e setas) nos painéis de filtro, calendário e janelas de card */
+    html .filtro-select-options,html .cal-popup,html #card-li-modal > div,html .cl-side{scrollbar-width:auto;scrollbar-color:auto;}
+    html .filtro-select-options::-webkit-scrollbar,html .cal-popup::-webkit-scrollbar,html #card-li-modal > div::-webkit-scrollbar,html .cl-side::-webkit-scrollbar{width:14px;height:14px;background:transparent;}
+    html .filtro-select-options::-webkit-scrollbar-track,html .cal-popup::-webkit-scrollbar-track,html #card-li-modal > div::-webkit-scrollbar-track,html .cl-side::-webkit-scrollbar-track{background:rgba(255,255,255,.14);border-radius:10px;}
+    html .filtro-select-options::-webkit-scrollbar-thumb,html .cal-popup::-webkit-scrollbar-thumb,html #card-li-modal > div::-webkit-scrollbar-thumb,html .cl-side::-webkit-scrollbar-thumb{background:#fff;border-radius:10px;border:3px solid transparent;background-clip:padding-box;min-height:36px;}
+    html .filtro-select-options::-webkit-scrollbar-thumb:hover,html .cal-popup::-webkit-scrollbar-thumb:hover,html #card-li-modal > div::-webkit-scrollbar-thumb:hover,html .cl-side::-webkit-scrollbar-thumb:hover{background:#d9d9d9;background-clip:padding-box;}
+    html .filtro-select-options::-webkit-scrollbar-button:single-button,html .cal-popup::-webkit-scrollbar-button:single-button,html #card-li-modal > div::-webkit-scrollbar-button:single-button,html .cl-side::-webkit-scrollbar-button:single-button{display:block;width:14px;height:16px;background-color:transparent;background-repeat:no-repeat;background-position:center;background-size:9px 9px;}
+    html .filtro-select-options::-webkit-scrollbar-button:single-button:vertical:decrement,html .cal-popup::-webkit-scrollbar-button:single-button:vertical:decrement,html #card-li-modal > div::-webkit-scrollbar-button:single-button:vertical:decrement,html .cl-side::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2 9 8H1z' fill='%23fff'/%3E%3C/svg%3E");}
+    html .filtro-select-options::-webkit-scrollbar-button:single-button:vertical:increment,html .cal-popup::-webkit-scrollbar-button:single-button:vertical:increment,html #card-li-modal > div::-webkit-scrollbar-button:single-button:vertical:increment,html .cl-side::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 8 1 2h8z' fill='%23fff'/%3E%3C/svg%3E");}
+    html[data-theme="light"] .filtro-select-options::-webkit-scrollbar,html[data-theme="light"] .cal-popup::-webkit-scrollbar,html[data-theme="light"] #card-li-modal > div::-webkit-scrollbar,html[data-theme="light"] .cl-side::-webkit-scrollbar{width:14px;height:14px;background:transparent;}
+    html[data-theme="light"] .filtro-select-options::-webkit-scrollbar-track,html[data-theme="light"] .cal-popup::-webkit-scrollbar-track,html[data-theme="light"] #card-li-modal > div::-webkit-scrollbar-track,html[data-theme="light"] .cl-side::-webkit-scrollbar-track{background:rgba(0,0,0,.10);border-radius:10px;}
+    html[data-theme="light"] .filtro-select-options::-webkit-scrollbar-thumb,html[data-theme="light"] .cal-popup::-webkit-scrollbar-thumb,html[data-theme="light"] #card-li-modal > div::-webkit-scrollbar-thumb,html[data-theme="light"] .cl-side::-webkit-scrollbar-thumb{background:#000;border-radius:10px;border:3px solid transparent;background-clip:padding-box;min-height:36px;}
+    html[data-theme="light"] .filtro-select-options::-webkit-scrollbar-thumb:hover,html[data-theme="light"] .cal-popup::-webkit-scrollbar-thumb:hover,html[data-theme="light"] #card-li-modal > div::-webkit-scrollbar-thumb:hover,html[data-theme="light"] .cl-side::-webkit-scrollbar-thumb:hover{background:#333;background-clip:padding-box;}
+    html[data-theme="light"] .filtro-select-options::-webkit-scrollbar-button:single-button,html[data-theme="light"] .cal-popup::-webkit-scrollbar-button:single-button,html[data-theme="light"] #card-li-modal > div::-webkit-scrollbar-button:single-button,html[data-theme="light"] .cl-side::-webkit-scrollbar-button:single-button{display:block;width:14px;height:16px;background-color:transparent;background-repeat:no-repeat;background-position:center;background-size:9px 9px;}
+    html[data-theme="light"] .filtro-select-options::-webkit-scrollbar-button:single-button:vertical:decrement,html[data-theme="light"] .cal-popup::-webkit-scrollbar-button:single-button:vertical:decrement,html[data-theme="light"] #card-li-modal > div::-webkit-scrollbar-button:single-button:vertical:decrement,html[data-theme="light"] .cl-side::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2 9 8H1z' fill='%23000'/%3E%3C/svg%3E");}
+    html[data-theme="light"] .filtro-select-options::-webkit-scrollbar-button:single-button:vertical:increment,html[data-theme="light"] .cal-popup::-webkit-scrollbar-button:single-button:vertical:increment,html[data-theme="light"] #card-li-modal > div::-webkit-scrollbar-button:single-button:vertical:increment,html[data-theme="light"] .cl-side::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 8 1 2h8z' fill='%23000'/%3E%3C/svg%3E");}
+    /* BORDAS CINZA (modo escuro e claro) nos painéis de filtro, nos campos de busca deles e no calendário */
+    html .filtro-select-panel,html .cal-popup{border:1px solid #7a8394;}
+    html .filtro-select-search{border-bottom:1px solid #4a5263;}
+    html .filtro-select-search-input{border:1px solid #7a8394;}
+    html .filtro-select-search-input:focus{border-color:#a3abb9;box-shadow:none;}
+    html[data-theme="light"] .filtro-select-panel,html[data-theme="light"] .cal-popup{border:1px solid #8e96a3;}
+    html[data-theme="light"] .filtro-select-search{border-bottom:1px solid #cfd4dc;}
+    html[data-theme="light"] .filtro-select-search-input{border:1px solid #8e96a3;}
+    html[data-theme="light"] .filtro-select-search-input:focus{border-color:#5d6675;box-shadow:none;}
 </style>
 </head>
 <body>
@@ -1034,7 +1068,7 @@
 <div class="toolbar">
   <div class="search-box">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input type="text" id="busca-vaga" placeholder="Buscar por cargo, empresa ou cidade...">
+    <input type="text" id="busca-vaga" placeholder="Buscar">
   </div>
   <div class="search-box city-box filtro-select">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -1046,7 +1080,7 @@
       <option value="">Todas as cidades</option>
     </select>
     <div class="filtro-select-panel" id="filtro-cidade-panel" role="listbox" aria-label="Selecionar cidade">
-      <div class="filtro-select-search"><input type="text" class="filtro-select-search-input" placeholder="Buscar cidade..."></div>
+      <div class="filtro-select-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="text" class="filtro-select-search-input" placeholder="Buscar cidade..."></div>
       <div class="filtro-select-options" id="filtro-cidade-options"></div>
     </div>
   </div>
@@ -1060,7 +1094,7 @@
       <option value="">Todas as empresas</option>
     </select>
     <div class="filtro-select-panel" id="filtro-empresa-panel" role="listbox" aria-label="Selecionar empresa">
-      <div class="filtro-select-search"><input type="text" class="filtro-select-search-input" placeholder="Buscar empresa..."></div>
+      <div class="filtro-select-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="text" class="filtro-select-search-input" placeholder="Buscar empresa..."></div>
       <div class="filtro-select-options" id="filtro-empresa-options"></div>
     </div>
   </div>
@@ -1074,12 +1108,12 @@
       <option value="">Todas as áreas</option>
     </select>
     <div class="filtro-select-panel" id="filtro-area-panel" role="listbox" aria-label="Selecionar área">
-      <div class="filtro-select-search"><input type="text" class="filtro-select-search-input" placeholder="Buscar área..."></div>
+      <div class="filtro-select-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="text" class="filtro-select-search-input" placeholder="Buscar área..."></div>
       <div class="filtro-select-options" id="filtro-area-options"></div>
     </div>
   </div>
   <div class="search-box city-box filtro-select">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
     <button type="button" class="filtro-select-trigger" id="filtro-tipo-trigger" aria-haspopup="listbox" aria-expanded="false">
       <span class="filtro-select-label" id="filtro-tipo-label">Todos os tipos</span>
       <span class="filtro-select-caret">▾</span>
@@ -1088,7 +1122,7 @@
       <option value="">Todos os tipos</option>
     </select>
     <div class="filtro-select-panel" id="filtro-tipo-panel" role="listbox" aria-label="Selecionar tipo">
-      <div class="filtro-select-search"><input type="text" class="filtro-select-search-input" placeholder="Buscar tipo..."></div>
+      <div class="filtro-select-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="text" class="filtro-select-search-input" placeholder="Buscar tipo..."></div>
       <div class="filtro-select-options" id="filtro-tipo-options"></div>
     </div>
   </div>
@@ -9814,7 +9848,26 @@ document.getElementById("filtro-tipo").addEventListener("change", e => {
     selFim = filtroDataFim || null;
     if (selInicio) mesAtual = new Date(dataDeIso(selInicio).getFullYear(), dataDeIso(selInicio).getMonth(), 1);
     render();
+    ajustarPopup();
   }
+  /* Mantém o calendário sempre dentro da janela (direita, esquerda e topo) quando ele é posicionado junto ao botão */
+  function ajustarPopup() {
+    popup.style.left = ""; popup.style.right = ""; popup.style.top = ""; popup.style.bottom = "";
+    if (getComputedStyle(popup).position !== "absolute") return;
+    var vw = document.documentElement.clientWidth, m = 12;
+    var r = popup.getBoundingClientRect();
+    var dx = 0;
+    if (r.right > vw - m) dx = (vw - m) - r.right;
+    if (r.left + dx < m) dx = m - r.left;
+    if (dx) popup.style.left = dx + "px";
+    popup.style.maxHeight = "";
+    var d = popup.parentElement.getBoundingClientRect();
+    var acima = d.top - m - 8, abaixo = window.innerHeight - d.bottom - m - 8;
+    var h = popup.scrollHeight + 2;
+    if (h > acima && abaixo > acima) { popup.style.bottom = "auto"; popup.style.top = "calc(100% + 8px)"; acima = abaixo; }
+    if (h > acima) popup.style.maxHeight = Math.max(220, acima) + "px";
+  }
+  window.addEventListener("resize", function () { if (popup.classList.contains("aberto")) ajustarPopup(); });
   function fecharPopup() {
     popup.classList.remove("aberto");
     btn.setAttribute("aria-expanded", "false");
@@ -10826,7 +10879,8 @@ renderVagas();
     var m = document.createElement("div");
     m.id = "card-li-modal"; m.style.cssText = BASE_MODAL;
     var p = document.createElement("div");
-    p.style.cssText = "background:#161b24;color:#e8ecf4;border:1px solid #252c3a;border-radius:16px;padding:22px;width:100%;max-width:460px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.6);";
+    var largo = window.innerWidth >= 900;
+    p.style.cssText = "background:#161b24;color:#e8ecf4;border:2px solid #fff;border-radius:16px;padding:22px;width:100%;max-width:" + (largo ? "1240px" : "460px") + ";max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.6);";
     var h = document.createElement("div");
     h.style.cssText = "font:700 17px 'DM Sans',sans-serif;margin-bottom:2px;";
     h.textContent = (opts.canal === "whatsapp" ? "Card WhatsApp" : "Card LinkedIn") + " — o que mostrar";
@@ -10834,21 +10888,31 @@ renderVagas();
     sub.style.cssText = "font-size:13px;color:#9aa3b8;margin-bottom:14px;";
     sub.textContent = tituloVaga(v) + " · " + v.empresa;
     p.appendChild(h); p.appendChild(sub);
+    var grade = document.createElement("div");
+    grade.style.cssText = largo ? "display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 24px;align-items:start;" : "";
+    p.appendChild(grade); var cur = grade;
 
     function titulo(t) {
       var e = document.createElement("div");
       e.style.cssText = "font:700 12px 'DM Sans',sans-serif;letter-spacing:2px;color:#14b8a6;margin:14px 0 6px;text-transform:uppercase;";
-      e.textContent = t; p.appendChild(e);
+      e.textContent = t;
+      if (largo && t === "QR code") { e.style.marginTop = "22px"; cur.appendChild(e); return; }
+      var sec = document.createElement("div"); sec.style.cssText = "min-width:0;"; grade.appendChild(sec);
+      sec.appendChild(e); cur = sec;
+      if (largo && /^Legenda/.test(t)) {
+        sec.style.gridColumn = "span 2";
+        var corpo = document.createElement("div"); corpo.style.cssText = "column-count:2;column-gap:24px;"; sec.appendChild(corpo); cur = corpo;
+      }
     }
     function caixa(rot, marcado, desabilitado, nota) {
       var l = document.createElement("label");
-      l.style.cssText = "display:flex;align-items:flex-start;gap:10px;padding:6px 0;font-size:14px;cursor:" + (desabilitado ? "not-allowed" : "pointer") + ";opacity:" + (desabilitado ? ".5" : "1") + ";";
+      l.style.cssText = "break-inside:avoid;display:flex;align-items:flex-start;gap:10px;padding:6px 0;font-size:14px;cursor:" + (desabilitado ? "not-allowed" : "pointer") + ";opacity:" + (desabilitado ? ".5" : "1") + ";";
       var i = document.createElement("input"); i.type = "checkbox"; i.checked = !!marcado && !desabilitado; i.disabled = !!desabilitado;
       i.style.cssText = "margin-top:3px;accent-color:#14b8a6;width:16px;height:16px;flex-shrink:0;";
       var s = document.createElement("span"); s.style.cssText = "word-break:break-word;"; s.textContent = rot;
       l.appendChild(i); l.appendChild(s);
       if (nota) { var n = document.createElement("small"); n.style.cssText = "display:block;color:#9aa3b8;font-size:12px;"; n.textContent = nota; s.appendChild(n); }
-      p.appendChild(l); return i;
+      cur.appendChild(l); return i;
     }
 
     titulo("Tema do card");
@@ -10860,7 +10924,7 @@ renderVagas();
       i.checked = (opts.tema === "claro" ? "claro" : "escuro") === it[0];
       i.style.cssText = "accent-color:#14b8a6;width:16px;height:16px;flex-shrink:0;";
       var s = document.createElement("span"); s.textContent = it[1];
-      l.appendChild(i); l.appendChild(s); p.appendChild(l); radiosTema[it[0]] = i;
+      l.appendChild(i); l.appendChild(s); cur.appendChild(l); radiosTema[it[0]] = i;
     });
 
     titulo("QR code");
@@ -10870,7 +10934,7 @@ renderVagas();
     titulo("Contatos no rodapé");
     var boxContatos = {};
     if (!todos.length) {
-      var vazio = document.createElement("div"); vazio.style.cssText = "font-size:13px;color:#9aa3b8;"; vazio.textContent = "Esta vaga não tem contatos cadastrados."; p.appendChild(vazio);
+      var vazio = document.createElement("div"); vazio.style.cssText = "font-size:13px;color:#9aa3b8;"; vazio.textContent = "Esta vaga não tem contatos cadastrados."; cur.appendChild(vazio);
     }
     todos.forEach(function (c) {
       boxContatos[c.id] = caixa(c.rot.charAt(0) + c.rot.slice(1).toLowerCase() + ": " + c.val, (opts.contatos || []).indexOf(c.id) !== -1, false);
@@ -10878,7 +10942,7 @@ renderVagas();
     var dica = document.createElement("div");
     dica.style.cssText = "font-size:12px;color:#9aa3b8;margin-top:2px;";
     dica.textContent = "Com QR code cabem até 4 contatos.";
-    p.appendChild(dica);
+    cur.appendChild(dica);
 
     titulo("Conteúdo do card");
     var C = opts.conteudo, boxCont = {}, fila = [];
@@ -10899,7 +10963,7 @@ renderVagas();
     var dica2 = document.createElement("div");
     dica2.style.cssText = "font-size:12px;color:#9aa3b8;margin-top:2px;";
     dica2.textContent = "No máximo 2 listas (requisitos, atividades, benefícios) por card.";
-    p.appendChild(dica2);
+    cur.appendChild(dica2);
 
     var boxLeg = {}, boxMural = null, inpMural = null;
     if (opts.canal === "whatsapp") {
@@ -10918,11 +10982,11 @@ renderVagas();
       inpMural = document.createElement("input"); inpMural.type = "text"; inpMural.placeholder = "https://endereço-do-seu-mural";
       inpMural.value = opts.muralUrl || "";
       inpMural.style.cssText = "width:100%;box-sizing:border-box;background:#0f141c;color:#e8ecf4;border:1px solid #252c3a;border-radius:8px;padding:8px 10px;font:14px 'DM Sans',sans-serif;margin:2px 0 4px;";
-      p.appendChild(inpMural);
+      cur.appendChild(inpMural);
       var dica3 = document.createElement("div");
       dica3.style.cssText = "font-size:12px;color:#9aa3b8;margin-top:2px;";
       dica3.textContent = "Na prévia você ainda pode editar o texto da legenda antes de enviar.";
-      p.appendChild(dica3);
+      cur.appendChild(dica3);
     }
 
     var barra = document.createElement("div");
