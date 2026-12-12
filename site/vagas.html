@@ -4517,6 +4517,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <svg class="info-accordion-chevron" fill="none" height="18" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="18"><polyline points="6 9 12 15 18 9"></polyline></svg>
 </button>
 <div class="info-accordion-body" id="infoAccordionBody">
+<div class="ia-inner">
 <!-- Aviso atenção -->
 <div class="ia-aviso" style="background:rgba(30,64,175,0.08); border-left:4.5px solid #000000; border-radius:0 12px 12px 0; padding:1rem 1.4rem; display:flex; align-items:flex-start; gap:0.8rem; margin-bottom:1.2rem; margin-top:0.2rem;">
 <span style="font-size:1.3rem; flex-shrink:0;">⚠️</span>
@@ -4620,6 +4621,7 @@ document.addEventListener('DOMContentLoaded', function(){
   </button>
 </div>
 </div><!-- /recursos bloco -->
+</div><!-- /ia-inner -->
 </div><!-- /info-accordion-body -->
 </div><!-- /info-accordion -->
 </div><!-- /search-section -->
@@ -10305,8 +10307,27 @@ body:not(.dark-mode) .orizon-logo-svg [filter] {
   function toggleInfoAccordion() {
     var acc = document.getElementById('infoAccordion');
     var btn = acc.querySelector('.info-accordion-trigger');
-    var isOpen = acc.classList.toggle('open');
+    var body = document.getElementById('infoAccordionBody');
+    var isOpen = !acc.classList.contains('open');
     btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (body._t) { body.removeEventListener('transitionend', body._t); body._t = null; }
+    if (isOpen) {
+      acc.classList.add('open');
+      body.style.height = '0px';
+      void body.offsetHeight;
+      body.style.height = body.scrollHeight + 'px';
+      body._t = function (e) {
+        if (e.target !== body || e.propertyName !== 'height') return;
+        body.style.height = 'auto';
+        body.removeEventListener('transitionend', body._t); body._t = null;
+      };
+      body.addEventListener('transitionend', body._t);
+    } else {
+      body.style.height = body.scrollHeight + 'px';
+      void body.offsetHeight;
+      acc.classList.remove('open');
+      body.style.height = '0px';
+    }
   }
 </script>
 <style>
@@ -15229,13 +15250,21 @@ html body .vaga-status-badge.nova::before{animation:novaBlink 1.1s ease-in-out i
 html body .search-container .search-buttons .btn:not(#_):not(#_):not(#_){font-size:.85rem !important;font-weight:700 !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:.4rem !important;white-space:nowrap !important;line-height:1.1 !important;}
 </style>
 <style id="busca-borda-externa">
-html body:not(.dark-mode) .search-container:not(#_):not(#_):not(#_){border:2px solid #4f86e8 !important;}
-html body.dark-mode .search-container:not(#_):not(#_):not(#_){border:2px solid rgba(93,216,245,.6) !important;}
+html body:not(.dark-mode) .search-container:not(#_):not(#_):not(#_){border:1px solid #4f86e8 !important;}
+html body.dark-mode .search-container:not(#_):not(#_):not(#_){border:1px solid rgba(93,216,245,.6) !important;}
 html body .search-container .search-field:not(#_):not(#_):not(#_),
 html body .search-container .search-field:focus-within:not(#_):not(#_):not(#_),
 html body .search-container .search-buttons .btn-secondary:not(#_):not(#_):not(#_),
 html body .search-container .search-buttons .btn-secondary:hover:not(#_):not(#_):not(#_){border:0 none transparent !important;}
 html body .search-container .search-field:focus-within:not(#_):not(#_):not(#_){box-shadow:0 0 0 3px rgba(0,184,240,.35) !important;}
+</style>
+<style id="info-acc-transicao">
+html body .info-accordion .info-accordion-body:not(#_):not(#_){display:block !important;height:0;overflow:hidden !important;padding:0 !important;opacity:0;visibility:hidden;transition:height .45s cubic-bezier(.4,0,.2,1),opacity .35s ease,visibility 0s linear .45s;}
+html body .info-accordion.open .info-accordion-body:not(#_):not(#_){opacity:1;visibility:visible;transition:height .45s cubic-bezier(.4,0,.2,1),opacity .35s ease .08s,visibility 0s;}
+html body .info-accordion .info-accordion-body .ia-inner{padding:1.2rem 1.4rem 1.6rem;}
+html body:not(.dark-mode) #infoAccordion .info-accordion-body .ia-inner{padding:1.3rem 1.4rem 1.5rem;}
+html body .info-accordion:not(.open) .info-accordion-body:not(#_):not(#_){border-top-width:0 !important;}
+@media (prefers-reduced-motion:reduce){html body .info-accordion .info-accordion-body:not(#_):not(#_){transition:none !important;}}
 </style>
 </body>
 </html>
