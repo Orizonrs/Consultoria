@@ -15158,5 +15158,43 @@ html body .vaga-card .accordion + .share-bar:not(#_):not(#_):not(#_){margin-top:
 <style id="como-funciona-alinhamento">
 html body .content-split:has(.eyebrow-bordas-bw):not(#_):not(#_):not(#_){align-items:flex-start !important;}
 </style>
+<style id="acordeon-transicao">
+/* TRANSICAO SUAVE DOS ACORDEOES (abrir e fechar) - altura real medida por script (--acc-h) */
+html body .downloads-accordion .downloads-body{
+  max-height:0;overflow:hidden;opacity:0;
+  transition:max-height .55s cubic-bezier(.4,0,.2,1),opacity .4s ease;
+  will-change:max-height;
+}
+html body .downloads-accordion .downloads-body.open{
+  max-height:var(--acc-h,9000px);opacity:1;
+}
+html body .downloads-accordion .acc-chevron{
+  display:inline-block;transition:transform .45s cubic-bezier(.4,0,.2,1);
+}
+@media (prefers-reduced-motion:reduce){
+  html body .downloads-accordion .downloads-body,
+  html body .downloads-accordion .acc-chevron{transition:none !important}
+}
+</style>
+<script id="acordeon-transicao-js">
+(function(){
+  /* mede a altura real do conteudo para o max-height animar de 0 ate a altura exata (abre e fecha na mesma velocidade) */
+  function fit(b){ b.style.setProperty('--acc-h', b.scrollHeight + 'px'); }
+  var bodies = [].slice.call(document.querySelectorAll('.downloads-accordion .downloads-body'));
+  bodies.forEach(function(b){
+    fit(b);
+    new MutationObserver(function(){ if (b.classList.contains('open')) fit(b); })
+      .observe(b, {attributes:true, attributeFilter:['class']});
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function(){ if (b.classList.contains('open')) fit(b); });
+      [].forEach.call(b.children, function(c){ ro.observe(c); });
+    }
+  });
+  window.addEventListener('resize', function(){
+    bodies.forEach(function(b){ if (b.classList.contains('open')) fit(b); });
+  });
+  window.addEventListener('load', function(){ bodies.forEach(function(b){ if (b.classList.contains('open')) fit(b); }); });
+})();
+</script>
 </body>
 </html>
