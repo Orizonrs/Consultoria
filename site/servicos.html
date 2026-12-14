@@ -13311,6 +13311,20 @@ html body :is(#srPanel,#apPanel,#crPanel,#soPanel):not(#_a):not(#_b):not(#_c) .s
 /* MOBILE: sem a frase "← deslize para trocar de ... →" nos radares (o gesto de deslizar continua funcionando). Para trazer de volta, apague este bloco. */
 @media(max-width:900px){html body .sr-swipe-hint:not(#_a):not(#_b){display:none !important}}
 </style>
+<style id="fundo-mobile-sem-faixa">
+/* MOBILE: o fundo colorido passa para uma camada fixa que cobre a tela inteira, inclusive quando a barra de endereço se esconde (antes aparecia uma faixa lisa embaixo ao rolar). Para desfazer, apague este bloco. */
+@media(max-width:900px){
+  html body:not(#_a):not(#_b){background-image:none !important}
+  html body:not(#_a):not(#_b)::before{
+    content:"";display:block;position:fixed;left:0;right:0;top:0;
+    height:100vh;height:100lvh;z-index:-1;pointer-events:none;
+    background:radial-gradient(620px at 6% 18%,rgba(29,78,216,.62),transparent 74%),radial-gradient(640px at 94% 78%,rgba(126,34,206,.58),transparent 72%);
+  }
+  html body.dark-mode:not(#_a):not(#_b)::before{
+    background:radial-gradient(620px at 6% 18%,rgba(15,40,110,.95),transparent 74%),radial-gradient(640px at 94% 78%,rgba(60,20,100,.95),transparent 72%);
+  }
+}
+</style>
 <script id="radares-texto-explicativo-js">
 (function(){
   var T={
@@ -13420,6 +13434,23 @@ html body :is(#srPanel,#apPanel,#crPanel,#soPanel):not(#_a):not(#_b):not(#_c) .s
     aplicar(el,c[1]);
   });
   Array.prototype.forEach.call(document.querySelectorAll('#soPanel .co-card'),function(el){aplicar(el,'');});
+})();
+</script>
+<script id="radares-toque-lados-js">
+/* MOBILE: tocar no lado direito do texto avança; no lado esquerdo volta. O meio não faz nada (para não trocar sem querer durante a leitura). Para desativar, apague este script. */
+(function(){
+  var ZONA=0.3; /* 30% de cada lado */
+  ['sr','ap','cr','so'].forEach(function(k){
+    var painel=document.getElementById(k+'Panel'),ant=document.getElementById(k+'MnavPrev'),prox=document.getElementById(k+'MnavNext');
+    if(!painel||!ant||!prox)return;
+    painel.addEventListener('click',function(e){
+      if(!window.matchMedia('(max-width:900px)').matches)return;
+      if(e.target.closest('a,button,input,.sr-progress-row'))return;
+      if(String(window.getSelection&&window.getSelection()))return;
+      var r=painel.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+      if(x<=ZONA)ant.click();else if(x>=1-ZONA)prox.click();
+    });
+  });
 })();
 </script>
 </body>
