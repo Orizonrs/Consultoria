@@ -789,6 +789,157 @@ html.no-trans *,html.no-trans *::before,html.no-trans *::after{transition:none!i
 </style>
 </head>
 <body>
+<style id="cand-clima-css">
+#orizon-weather-bar{position:relative;z-index:500;display:flex;align-items:center;height:48px;background:#0a0a0a;border-bottom:1px solid rgba(0,200,255,0.25);box-shadow:0 1px 8px rgba(0,200,255,0.08);font-family:Arial,Helvetica,sans-serif;overflow:hidden;}
+#orizon-weather-bar .ow-track-wrap{flex:1 1 auto;overflow-x:auto;overflow-y:hidden;position:relative;min-width:0;height:100%;display:flex;align-items:center;cursor:grab;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none;-ms-overflow-style:none;}
+#orizon-weather-bar .ow-track-wrap::-webkit-scrollbar{display:none;}
+#orizon-weather-bar .ow-track-wrap.dragging{cursor:grabbing;}
+#orizon-weather-bar .ow-track{display:flex;align-items:center;height:48px;white-space:nowrap;width:max-content;}
+#orizon-weather-bar .ow-item{display:inline-flex;align-items:center;gap:6px;padding:0 22px;font-size:0.74rem;color:#e5e7eb;}
+#orizon-weather-bar .ow-city{font-weight:800;color:#ffffff;}
+#orizon-weather-bar .ow-uf{color:#00c8ff;font-weight:700;font-size:0.68rem;}
+#orizon-weather-bar .ow-temp{font-weight:800;color:#fb923c;font-size:0.82rem;}
+#orizon-weather-bar .ow-max{color:#f87171;font-weight:700;}
+#orizon-weather-bar .ow-min{color:#38bdf8;font-weight:700;}
+#orizon-weather-bar .ow-desc{color:#9ca3af;}
+#orizon-weather-bar .ow-meta{color:#9ca3af;display:inline-flex;align-items:center;gap:3px;}
+#orizon-weather-bar .ow-sep{color:#374151;}
+@media (max-width:640px){
+  #orizon-weather-bar{height:42px;}
+  #orizon-weather-bar .ow-track{height:42px;}
+  #orizon-weather-bar .ow-item{padding:0 14px;font-size:0.66rem;}
+  #orizon-weather-bar .ow-temp{font-size:0.72rem;}}</style>
+<div id="orizon-weather-bar" role="complementary" aria-label="Previsão do tempo região de Guaíba RS">
+  <div class="ow-track-wrap" id="ow-track-wrap">
+    <div class="ow-track" id="ow-track">
+      <span class="ow-item">Carregando previsão…</span>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var CITIES = [
+    {name:"Porto Alegre", uf:"RS", lat:-30.0346, lon:-51.2177},
+    {name:"Guaíba", uf:"RS", lat:-30.1133, lon:-51.3247},
+    {name:"Eldorado do Sul", uf:"RS", lat:-30.0827, lon:-51.6183},
+    {name:"Barra do Ribeiro", uf:"RS", lat:-30.2939, lon:-51.3092},
+    {name:"Caxias do Sul", uf:"RS", lat:-29.1634, lon:-51.1797},
+    {name:"Canoas", uf:"RS", lat:-29.9177, lon:-51.1836}
+  ];
+
+  function descFromCode(code){
+    var map = {
+      0:"Céu limpo",1:"Poucas nuvens",2:"Parcialmente nublado",3:"Nublado",
+      45:"Neblina",48:"Neblina",
+      51:"Garoa fraca",53:"Garoa",55:"Garoa forte",
+      61:"Chuva fraca",63:"Chuva",65:"Chuva forte",
+      66:"Chuva gelada",67:"Chuva gelada forte",
+      71:"Neve fraca",73:"Neve",75:"Neve forte",77:"Neve",
+      80:"Pancadas fracas",81:"Pancadas de chuva",82:"Pancadas fortes",
+      85:"Pancadas de neve",86:"Pancadas de neve",
+      95:"Trovoada",96:"Trovoada c/ granizo",99:"Trovoada c/ granizo"
+    };
+    return map[code] || "Tempo variável";
+  }
+
+  function buildItem(c, data){
+    if(!data || !data.current){
+      return '<span class="ow-item"><span class="ow-city">'+c.name+'</span> <span class="ow-uf">/'+c.uf+'</span> <span class="ow-desc">indisponível</span></span><span class="ow-sep">•</span>';
+    }
+    var cur = data.current;
+    var daily = data.daily || {};
+    var max = daily.temperature_2m_max ? Math.round(daily.temperature_2m_max[0]) : Math.round(cur.temperature_2m);
+    var min = daily.temperature_2m_min ? Math.round(daily.temperature_2m_min[0]) : Math.round(cur.temperature_2m);
+    var temp = Math.round(cur.temperature_2m);
+    var wind = Math.round(cur.wind_speed_10m);
+    var hum = Math.round(cur.relative_humidity_2m);
+    var desc = descFromCode(cur.weather_code);
+    return '<span class="ow-item">'
+      + '<span class="ow-city">'+c.name+'</span> <span class="ow-uf">/'+c.uf+'</span>'
+      + ' <span class="ow-temp">'+temp+'°C</span>'
+      + ' <span class="ow-max">↑'+max+'°</span> / <span class="ow-min">↓'+min+'°</span>'
+      + ' <span class="ow-desc">'+desc+'</span>'
+      + ' <span class="ow-meta">💨 '+wind+' km/h</span>'
+      + ' <span class="ow-meta">💧 '+hum+'%</span>'
+      + '</span><span class="ow-sep">•</span>';
+  }
+
+  async function loadOrizonWeather(){
+    var track = document.getElementById('ow-track');
+    if(!track) return;
+    try{
+      var results = await Promise.all(CITIES.map(function(c){
+        var url = "https://api.open-meteo.com/v1/forecast?latitude="+c.lat+"&longitude="+c.lon
+          + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
+          + "&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FSao_Paulo";
+        return fetch(url).then(function(r){ return r.json(); }).catch(function(){ return null; });
+      }));
+      var html = "";
+      CITIES.forEach(function(c, i){ html += buildItem(c, results[i]); });
+      // duplica para o loop automático ficar contínuo
+      track.innerHTML = html + html;
+    }catch(e){
+      track.innerHTML = '<span class="ow-item ow-desc">Previsão indisponível no momento</span>';
+    }
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', loadOrizonWeather);
+  } else {
+    loadOrizonWeather();
+  }
+
+  // Arrastar com o mouse (drag-to-scroll). Touch já funciona nativamente via overflow-x:auto.
+  var wrap = document.getElementById('ow-track-wrap');
+  if(wrap){
+    var isDown = false, startX = 0, startScroll = 0;
+    var autoPaused = false;
+    var resumeTimer = null;
+
+    wrap.addEventListener('mousedown', function(e){
+      isDown = true;
+      autoPaused = true;
+      wrap.classList.add('dragging');
+      startX = e.pageX;
+      startScroll = wrap.scrollLeft;
+    });
+    window.addEventListener('mouseup', function(){
+      if(!isDown) return;
+      isDown = false;
+      wrap.classList.remove('dragging');
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(function(){ autoPaused = false; }, 1200);
+    });
+    window.addEventListener('mousemove', function(e){
+      if(!isDown) return;
+      e.preventDefault();
+      var walk = e.pageX - startX;
+      wrap.scrollLeft = startScroll - walk;
+    });
+
+    wrap.addEventListener('touchstart', function(){
+      autoPaused = true;
+      clearTimeout(resumeTimer);
+    }, {passive:true});
+    wrap.addEventListener('touchend', function(){
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(function(){ autoPaused = false; }, 1200);
+    }, {passive:true});
+
+    // rolagem automática lenta e contínua (setInterval simples — não depende de se reagendar sozinho)
+    setInterval(function(){
+      if(autoPaused) return;
+      if(wrap.scrollWidth <= wrap.clientWidth) return;
+      wrap.scrollLeft += 1;
+      var half = wrap.scrollWidth / 2;
+      if(wrap.scrollLeft >= half){
+        wrap.scrollLeft = 0;
+      }
+    }, 70);
+  }
+})();
+</script>
+
 <style id="bordas-form">
 /* [BORDAS-FORM] Bordas de cards, campos e opções — mesmo padrão do candidatura.html:
    modo claro = rgba(26,26,26,0.5), modo escuro = rgba(255,255,255,0.48) (borda normal de 1.5px).
@@ -2729,26 +2880,6 @@ html,body{overflow-x:clip}
 html body div.hero.hero{display:flex !important;flex-direction:column;align-items:flex-start;justify-content:center;margin-bottom:0 !important}
 @media(max-width:640px){.mq{padding:.7rem 0}.mq span{font-size:.9rem}}
 </style>
-<script id="letreiro-slide-js">
-/* [LETREIRO-SLIDE-JS] Faz header + título + faixa colorida ocuparem exatamente a altura do navegador (faixa colada no rodapé da primeira tela). Refaz ao redimensionar/zoom/rotação. */
-(function(){
-  var hero=document.querySelector('.hero'),mq=document.querySelector('.mqw'),hd=document.querySelector('.site-header'),sh=document.querySelector('.shell');
-  if(!hero||!mq||!hd||!sh)return;
-  var raf=0,lw=0,lh=0;
-  function fit(){
-    hero.style.minHeight='';
-    lw=innerWidth;lh=innerHeight;
-    var pt=parseFloat(getComputedStyle(sh).paddingTop)||0;
-    var H=innerHeight-hd.offsetHeight-pt-mq.offsetHeight;
-    if(H>=200)hero.style.minHeight=H+'px';
-  }
-  function sched(){cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);}
-  addEventListener('resize',function(){if(innerWidth===lw&&innerWidth<981&&Math.abs(innerHeight-lh)<150)return;sched();});
-  addEventListener('orientationchange',sched);addEventListener('load',sched);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sched);
-  sched();
-})();
-</script>
 <style id="etapa-concluida-fucsia">
 /* Etapa concluída da barra de etapas: cor fúcsia, com ✓ na bolinha (claro e escuro). */
 html:not(.dark-mode) .prog-step.done{background:#fae8ff !important;color:#86198f !important;}
@@ -2895,5 +3026,371 @@ html body .mqi::after{content:""!important;display:inline-block!important;flex:n
   };
 })();
 </script>
+<style id="header-formato-orizon">
+/* Formato do header igual ao das paginas Orizon: barra flutuante arredondada, a 12px das bordas, centralizada. Cores e botoes originais mantidos. */
+html body header.site-header.site-header,html body header.topbar.topbar{width:calc(100% - 24px)!important;max-width:1360px!important;margin:12px auto 0!important;border-radius:24px!important;border:1px solid rgba(0,200,255,.55)!important;top:12px!important;box-sizing:border-box!important}
+html:not(.dark-mode) body header.site-header.site-header,html:not(.dark-mode) body header.topbar.topbar{border-color:rgba(26,26,26,.5)!important}
+@media(max-width:768px){html body header.site-header.site-header,html body header.topbar.topbar{border-radius:20px!important}}
+@media print{#orizon-weather-bar{display:none!important}}
+</style>
+<script id="primeira-tela-js">
+/* A primeira tela (faixa do tempo + header + hero + letreiro) ocupa exatamente a altura visivel: o letreiro termina na borda de baixo. Mede o que existe, nao usa numeros fixos. */
+(function(){
+  var lastW=0;
+  function ajustar(){
+    if(document.getElementById('hero-tela-cheia-js'))return;
+    var hero=document.querySelector('.hero')||document.querySelector('.hx');
+    var mq=document.querySelector('.mqw');
+    if(!hero)return;
+    hero.style.minHeight='0px';
+    var h=window.innerHeight;
+    var alvo=mq||hero;
+    var extra=mq?0:(parseFloat(getComputedStyle(hero).marginBottom)||0);
+    var bottom=alvo.getBoundingClientRect().bottom+(window.pageYOffset||0)+extra;
+    var delta=h-bottom;
+    hero.style.minHeight=delta>0?(hero.offsetHeight+delta)+'px':'';
+  }
+  function run(){ajustar();}
+  window.addEventListener('resize',function(){var w=window.innerWidth;if(w!==lastW||true){lastW=w;ajustar();}});
+  window.addEventListener('orientationchange',function(){setTimeout(run,150);});
+  window.addEventListener('load',run);
+  document.addEventListener('DOMContentLoaded',run);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);
+  if(window.ResizeObserver){var ro=new ResizeObserver(run);['header','#orizon-weather-bar','.mqw'].forEach(function(s){var e=document.querySelector(s);if(e)ro.observe(e);});}
+  run();setTimeout(run,400);setTimeout(run,1500);
+})();
+</script>
+<style id="header-fixo-topo">
+/* Header parado no topo da pagina: NAO acompanha a rolagem (rola junto com a pagina). */
+#orizon-weather-bar{position:relative!important;top:auto!important}
+html body header.site-header.site-header,html body header.topbar.topbar{position:relative!important;top:auto!important;left:auto!important;right:auto!important;margin:12px auto 0!important;z-index:200!important}
+#hdr-spacer{display:none!important}
+</style>
+<style id="bordas-botoes">
+/* Todo botao fora do header: borda ciano #00c8ff (mesma cor da borda do header) */
+html body .btn:not(header .btn):not(#_a),html body .cta-block .btn:not(#_a){border:1.5px solid #00c8ff!important}
+</style>
+<style id="fonte-branco-preto">
+/* Texto: branco no modo escuro, preto no claro (rotulos, subtitulos e textos de apoio) */
+html.dark-mode body{--ink:#fff!important;--ink2:#fff!important;--ink3:#fff!important}
+html:not(.dark-mode) body{--ink:#000!important;--ink2:#000!important;--ink3:#000!important}
+html.dark-mode body [class*="eyebrow"],html.dark-mode body [class*="tut-"] span,html.dark-mode body .hero-sub,html.dark-mode body .section-sub,html.dark-mode body .label{color:#fff!important}
+html:not(.dark-mode) body [class*="eyebrow"],html:not(.dark-mode) body .hero-sub,html:not(.dark-mode) body .section-sub,html:not(.dark-mode) body .label{color:#000!important}
+html:not(.dark-mode) body .cta-block [class*="eyebrow"],html:not(.dark-mode) body .cta-block p,html:not(.dark-mode) body .cta-block h2,html:not(.dark-mode) body .cta-block h3{color:#fff!important}
+</style>
+<style id="header-cor-original">
+/* Cor do header = barra Orizon (txt item 2): escuro #14151b + borda ciano #00c8ff; claro degrade #0a2540 -> #635bff */
+html.dark-mode body header.site-header:not(#_a):not(#_b),html.dark-mode body header.topbar:not(#_a):not(#_b){background:#14151b!important;border:1px solid #00c8ff!important}
+html:not(.dark-mode) body header.site-header:not(#_a):not(#_b),html:not(.dark-mode) body header.topbar:not(#_a):not(#_b){background:linear-gradient(90deg,#0a2540,#635bff)!important;border:1px solid #00c8ff!important}
+html:not(.dark-mode) body header:not(#_a):not(#_b) a,html:not(.dark-mode) body header:not(#_a):not(#_b) button,html:not(.dark-mode) body header:not(#_a):not(#_b) .btn,html:not(.dark-mode) body header:not(#_a):not(#_b) span{color:#fff!important}
+html:not(.dark-mode) body header:not(#_a):not(#_b) .back-btn,html:not(.dark-mode) body header:not(#_a):not(#_b) .btn-ghost,html:not(.dark-mode) body header:not(#_a):not(#_b) .theme-btn{background:rgba(0,0,0,.40)!important;border:1.5px solid rgba(255,255,255,.85)!important}
+</style>
+<style id="altura-padrao-candidato">
+/* Alturas iguais ao candidato.html: header 116px (desktop) / 92px (<=768px); slider 49px / 62px */
+html body header.site-header.site-header,html body header.topbar.topbar{height:116px!important;min-height:116px!important;max-height:116px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;align-items:center!important}
+html body .mqw{height:49px!important;min-height:49px!important;max-height:49px!important;padding:0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;overflow:hidden!important}
+html body .mqw .mqi{font-size:16px!important;line-height:20px!important}
+@media(max-width:768px){
+html body header.site-header.site-header,html body header.topbar.topbar{height:92px!important;min-height:92px!important;max-height:92px!important}
+html body .mqw{height:62px!important;min-height:62px!important;max-height:62px!important}
+html body .mqw .mqi{font-size:16.8px!important}
+}
+</style>
+<!--VLIBRAS-CANDIDATO-INI-->
+<!-- ═══ BOTÕES VLIBRAS + ACESSIBILIDADE ═══ -->
+<!-- ═══ BOTÕES VLIBRAS + ACESSIBILIDADE (aba lateral retrátil) ═══ -->
+<div id="a11y-libras-anchor">
+  <button id="libras-toggle-btn" title="VLibras: Tradutor de Libras">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 11.5V6a1.5 1.5 0 0 1 3 0v4.5"/>
+      <path d="M12 10.2V4.8a1.5 1.5 0 0 1 3 0v6.2"/>
+      <path d="M15 10.5V6.3a1.5 1.5 0 0 1 3 0v8.2c0 3.6-2.5 6.5-6.5 6.5-2.3 0-3.6-.7-4.8-2.2L3.2 14.4c-.6-.8-.4-1.9.4-2.5.7-.5 1.7-.4 2.3.2L8 14.5V8a1.5 1.5 0 0 1 3 0v3.5"/>
+    </svg>
+  </button>
+  <button id="a11y-toggle-btn" title="Acessibilidade">
+    <!-- ícone pessoa braços abertos -->
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="4" r="2.2"/><path d="M12 8c-1 0-1.8.6-2.1 1.5L7.5 15H10v7h4v-7h2.5l-2.4-5.5C13.8 8.6 13 8 12 8z"/><path d="M2 9l3.2 1.4L7 7" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M22 9l-3.2 1.4L17 7" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+  </button>
+</div>
+<div id="a11y-panel">
+  <h4>Acessibilidade</h4>
+  <div class="a11y-row">
+    <button class="a11y-btn" onclick="document.body.classList.remove('a11y-font-xl');document.body.classList.add('a11y-font-lg')">A+</button>
+    <button class="a11y-btn" onclick="document.body.classList.add('a11y-font-xl')">A++</button>
+  </div>
+  <div class="a11y-row">
+    <button class="a11y-btn" onclick="document.body.classList.toggle('a11y-high-contrast')">◐ Contraste</button>
+  </div>
+  <button class="a11y-reset" onclick="document.body.classList.remove('a11y-font-lg','a11y-font-xl','a11y-high-contrast')">↺ Restaurar recursos</button>
+</div>
+
+<style>
+  #a11y-libras-anchor{
+    position:fixed; left:0; top:234px; z-index:9998;
+    display:flex; flex-direction:column; gap:8px;
+    transform:translateX(-25px);
+    transition:transform 0.28s cubic-bezier(.22,.8,.32,1);
+    touch-action:pan-y;
+    cursor:grab;
+  }
+  #a11y-libras-anchor.a11y-anchor-open{ transform:translateX(0); cursor:default; }
+  #a11y-libras-anchor.a11y-anchor-dragging{ transition:none; cursor:grabbing; }
+  @media (max-width:640px){
+    #a11y-libras-anchor{ transform:translateX(-42px); }
+  }
+  #a11y-toggle-btn, #libras-toggle-btn{
+    position:relative;
+    width:50px; height:50px; border-radius:9px;
+    background:#1a5fb4; color:#fff; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; box-shadow:0 4px 14px rgba(0,0,0,0.35);
+    transition:transform 0.15s;
+  }
+  #a11y-toggle-btn:hover, #libras-toggle-btn:hover{ transform:scale(1.06); }
+  #a11y-libras-anchor.a11y-anchor-open #a11y-toggle-btn:hover,
+  #a11y-libras-anchor.a11y-anchor-open #libras-toggle-btn:hover{ transform:scale(1.06); }
+  #a11y-toggle-btn::after, #libras-toggle-btn::after{
+    content:''; position:absolute; right:5px; top:50%; transform:translateY(-50%);
+    width:3px; height:16px; border-radius:2px; pointer-events:none;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.6) 0 2px, transparent 2px 5px);
+  }
+  #a11y-libras-anchor.a11y-anchor-open #a11y-toggle-btn::after,
+  #a11y-libras-anchor.a11y-anchor-open #libras-toggle-btn::after{ display:none; }
+  #libras-toggle-btn svg{ width:26px; height:26px; }
+  #a11y-panel{
+    position:fixed; left:8px; top:354px; z-index:9998;
+    width:230px; background:#111827; border:1px solid rgba(0,200,255,0.3);
+    border-radius:14px; padding:0.9rem; display:none;
+    box-shadow:0 8px 28px rgba(0,0,0,0.5); font-family:inherit;
+  }
+  #a11y-panel.open{ display:block; }
+  #a11y-panel h4{ color:#fff; font-size:0.75rem; letter-spacing:0.5px; margin-bottom:0.6rem; text-transform:uppercase; }
+  #a11y-panel .a11y-row{ display:flex; gap:0.5rem; margin-bottom:0.5rem; }
+  #a11y-panel button.a11y-btn{
+    flex:1; background:rgba(0,200,255,0.08); border:1px solid rgba(0,200,255,0.3);
+    color:#fff; border-radius:8px; padding:0.5rem; font-size:0.78rem; font-weight:700;
+    cursor:pointer; transition:background 0.15s;
+  }
+  #a11y-panel button.a11y-btn:hover{ background:rgba(0,200,255,0.18); }
+  #a11y-panel button.a11y-reset{
+    width:100%; margin-top:0.3rem; background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.15); color:#ccc;
+    border-radius:8px; padding:0.5rem; font-size:0.74rem; cursor:pointer;
+  }
+  body.a11y-high-contrast{ filter:contrast(1.35) brightness(1.08); }
+  body.a11y-font-lg{ font-size:112% !important; }
+  body.a11y-font-xl{ font-size:124% !important; }
+
+  /* Host do Shadow DOM do widget real do VLibras (versão atual) */
+  #vlibras-access-wrapper{
+    display:none !important;
+  }
+  /* Fallback para versões antigas do VLibras (sem Shadow DOM) */
+  div[vw] div[vw-access-button]{
+    display:none !important;
+  }
+</style>
+
+<!-- ═══ VLIBRAS — Tradutor de Libras (Governo Federal, gratuito) ═══ -->
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper>
+    <div class="vw-plugin-top-wrapper"></div>
+  </div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>
+  new window.VLibras.Widget({
+    rootPath: 'https://vlibras.gov.br/app',
+    position: 'L'
+  });
+</script>
+
+<script>
+  (function(){
+    var meuBotao = document.getElementById('libras-toggle-btn');
+    if(!meuBotao) return;
+
+    function pegarBotaoReal(){
+      // Versão atual do VLibras: o botão real vive dentro de um Shadow DOM
+      var wrapper = document.getElementById('vlibras-access-wrapper');
+      if(wrapper && wrapper.shadowRoot){
+        var btn = wrapper.shadowRoot.getElementById('vlibras-button');
+        if(btn) return btn;
+        var anyBtn = wrapper.shadowRoot.querySelector('button');
+        if(anyBtn) return anyBtn;
+      }
+      // Fallback: versão antiga do VLibras (sem Shadow DOM)
+      return document.querySelector('div[vw] div[vw-access-button]');
+    }
+
+    meuBotao.addEventListener('click', function(){
+      var real = pegarBotaoReal();
+      if(real){
+        real.click();
+        return;
+      }
+      var tentativas = 0;
+      var espera = setInterval(function(){
+        tentativas++;
+        var r = pegarBotaoReal();
+        if(r){ clearInterval(espera); r.click(); }
+        else if(tentativas > 20){ clearInterval(espera); }
+      }, 250);
+    });
+  })();
+
+  /* ═══ CONTROLE REMOTO: força o wrapper real do VLibras a ficar
+     escondido via JavaScript direto no elemento (inline style com
+     !important), reforçando isso continuamente. Isso vence QUALQUER
+     CSS interno do widget (:host, stylesheet própria, etc.), porque
+     style inline com !important tem prioridade máxima no CSS. ═══ */
+  (function(){
+    function forcarEsconderReal(){
+      var wrapper = document.getElementById('vlibras-access-wrapper');
+      if(wrapper){
+        wrapper.style.setProperty('display', 'none', 'important');
+        wrapper.style.setProperty('visibility', 'hidden', 'important');
+        wrapper.style.setProperty('opacity', '0', 'important');
+        wrapper.style.setProperty('pointer-events', 'none', 'important');
+        wrapper.style.setProperty('position', 'fixed', 'important');
+        wrapper.style.setProperty('left', '-99999px', 'important');
+        wrapper.style.setProperty('top', '-99999px', 'important');
+        wrapper.style.setProperty('width', '0', 'important');
+        wrapper.style.setProperty('height', '0', 'important');
+      }
+      // fallback versão antiga
+      var antigo = document.querySelector('div[vw] div[vw-access-button]');
+      if(antigo){
+        antigo.style.setProperty('display', 'none', 'important');
+      }
+    }
+    forcarEsconderReal();
+    var obsAlvo = document.body;
+    var observer = new MutationObserver(forcarEsconderReal);
+    observer.observe(obsAlvo, { childList:true, subtree:true, attributes:true, attributeFilter:['style','class'] });
+    // reforço extra por garantia, mesmo sem mutação detectada
+    setInterval(forcarEsconderReal, 500);
+  })();
+
+  /* ═══ Aba lateral retrátil: os dois botões ficam com metade escondida
+     na borda esquerda da tela. Arrasta/puxa (mouse ou touch) ou toca na
+     parte visível pra revelar. Clicar fora recolhe de novo — e também
+     fecha o painel de acessibilidade se estiver aberto. ═══ */
+  (function(){
+    var anchor = document.getElementById('a11y-libras-anchor');
+    var a11yBtn = document.getElementById('a11y-toggle-btn');
+    var panel = document.getElementById('a11y-panel');
+    if(!anchor) return;
+
+    var OPEN_CLASS = 'a11y-anchor-open';
+    var DRAG_CLASS = 'a11y-anchor-dragging';
+    var VISIBLE_X = 0;
+    function hiddenX(){ return window.matchMedia('(max-width:640px)').matches ? -42 : -25; }
+    var dragging = false, moved = false, startX = 0, baseX = hiddenX(), curHiddenX = hiddenX(), suppressClick = false;
+
+    function isOpen(){ return anchor.classList.contains(OPEN_CLASS); }
+    function openAnchor(){ anchor.classList.add(OPEN_CLASS); anchor.style.transform = ''; }
+    function closeAnchor(){
+      anchor.classList.remove(OPEN_CLASS);
+      anchor.style.transform = '';
+      if(panel) panel.classList.remove('open');
+    }
+
+    function onPointerDown(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true; moved = false;
+      curHiddenX = hiddenX();
+      startX = e.clientX;
+      baseX = isOpen() ? VISIBLE_X : curHiddenX;
+      anchor.classList.add(DRAG_CLASS);
+    }
+    function onPointerMove(e){
+      if(!dragging) return;
+      var dx = e.clientX - startX;
+      if(Math.abs(dx) > 4) moved = true;
+      var next = baseX + dx;
+      if(next > VISIBLE_X) next = VISIBLE_X;
+      if(next < curHiddenX) next = curHiddenX;
+      anchor.style.transform = 'translateX(' + next + 'px)';
+    }
+    function onPointerUp(e){
+      if(!dragging) return;
+      dragging = false;
+      anchor.classList.remove(DRAG_CLASS);
+      if(moved){
+        var dx = e.clientX - startX;
+        var endedOpen = (baseX + dx) > (curHiddenX / 2);
+        if(endedOpen){ openAnchor(); } else { closeAnchor(); }
+        suppressClick = true;
+      }
+    }
+
+    anchor.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
+    // Intercepta o clique antes dos botões internos: com a aba fechada,
+    // o primeiro toque só revela — não aciona VLibras nem o painel.
+    anchor.addEventListener('click', function(e){
+      if(suppressClick){ suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
+      if(!isOpen()){ e.preventDefault(); e.stopPropagation(); openAnchor(); }
+    }, true);
+
+    if(a11yBtn){
+      a11yBtn.addEventListener('click', function(){
+        if(panel) panel.classList.toggle('open');
+      });
+    }
+
+    // Clique fora recolhe a aba e fecha o painel de acessibilidade
+    document.addEventListener('click', function(e){
+      if(panel && panel.classList.contains('open') && !panel.contains(e.target) && !anchor.contains(e.target)){
+        panel.classList.remove('open');
+      }
+      if(isOpen() && !anchor.contains(e.target) && (!panel || !panel.contains(e.target))){
+        closeAnchor();
+      }
+    });
+  })();
+
+  /* Posiciona os botões (VLibras + Acessibilidade) sempre logo abaixo do
+     header de verdade — mede a altura real renderizada em vez de "chutar"
+     um valor fixo, então funciona certinho em qualquer tela/zoom. */
+  (function(){
+    function posicionar(){
+      var header = document.querySelector('.hv') || document.querySelector('header.site-header') || document.querySelector('header.topbar') || document.querySelector('.header');
+      var anchor = document.getElementById('a11y-libras-anchor');
+      var a11yPanel = document.getElementById('a11y-panel');
+      if(!header) return;
+      var scrollY = window.scrollY || window.pageYOffset || 0;
+      var headerBottom = header.getBoundingClientRect().bottom + scrollY;
+      var gap = 12;
+      if(anchor) anchor.style.top = (headerBottom + gap) + 'px';
+      if(a11yPanel) a11yPanel.style.top = (headerBottom + gap + 120) + 'px';
+    }
+    posicionar();
+    window.addEventListener('load', posicionar);
+    window.addEventListener('resize', posicionar);
+    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(posicionar); }
+  })();
+</script>
+<!--VLIBRAS-CANDIDATO-FIM-->
+<style id="header-pisca-escuro">
+/* Modo escuro: header com pisca-pisca neon ciano (igual ao candidato.html) */
+@keyframes sobHdrPisca{0%,100%{box-shadow:0 6px 24px -8px rgba(0,200,255,.15)}50%{box-shadow:0 8px 32px -6px rgba(0,200,255,.85)}}
+html.dark-mode body header.site-header,html.dark-mode body header.topbar{animation:sobHdrPisca 2.6s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){html.dark-mode body header.site-header,html.dark-mode body header.topbar{animation:none!important;box-shadow:0 6px 24px -8px rgba(0,200,255,.45)!important}}
+</style>
+<style id="logo-header-igual-contato">
+/* Logo e espaçamento do header iguais ao contato.html: logo 96px no desktop e 66px no celular (<=768px). Para desfazer, apague este bloco. */
+html body header.site-header.site-header,html body header.topbar.topbar{padding-left:.9rem!important;padding-right:1.3rem!important}
+html body header.site-header.site-header .site-logo,html body header.topbar.topbar .site-logo{width:96px!important;height:96px!important;margin:0 .4rem 0 0!important;flex-shrink:0!important}
+@media(max-width:768px){
+html body header.site-header.site-header,html body header.topbar.topbar{padding-left:.75rem!important;padding-right:.8rem!important}
+html body header.site-header.site-header .site-logo,html body header.topbar.topbar .site-logo{width:66px!important;height:66px!important;margin-right:.2rem!important}
+}
+</style>
 </body>
 </html>
