@@ -12721,7 +12721,7 @@ renderVagas();
 </script>
 <script>
 /* ══════════════════════════════════════════════════════════════════
-   GERADOR DE CARD 4x5 PARA LINKEDIN (1080 x 1350 px)
+   GERADOR DE CARD 4x5 PARA LINKEDIN (3072 x 3840 px, 4K)
    ──────────────────────────────────────────────────────────────────
    Gera um PNG da vaga, reaproveitando os mesmos dados e funções de
    extração dos cards do mural (extrairSalarioDaDescricao etc.).
@@ -12749,6 +12749,8 @@ renderVagas();
 (function () {
   "use strict";
   var W = 1080, H = 1350;
+  /* exportação em 4K: 3072 x 3840 px (o layout continua desenhado em 1080 x 1350) */
+  var ESCALA = 3840 / H;
   /* grupo de WhatsApp onde você posta as vagas (link de convite) */
   var GRUPO_ZAP = "https://chat.whatsapp.com/Lw5qwUvHtwK0CsF19DZ6Xr";
   var QR_LIB = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
@@ -12855,6 +12857,27 @@ renderVagas();
     return L;
   }
 
+  /* tira da descrição o que o card já mostra (título, empresa e cidade) */
+  function semRepeticao(texto, v) {
+    var t = String(texto || "").trim(); if (!t) return t;
+    var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+    var palavras = function (x) { return String(x || "").toLowerCase().match(/[\p{L}\d]+/gu) || []; };
+    var local = localSemBairro(v.local), cidade = local.split(/\s*(?:\/|,|\s-\s)\s*/)[0];
+
+    /* abertura "Vaga de X no Y, em Z, para ..." -> começa direto na atividade */
+    var m = /^(?:vaga|oportunidade)\s+(?:de|para)\s+[^.]*?[\s,]para\s+(?=\p{L}+[aei]r(?!\p{L}))/iu.exec(t);
+    if (m) {
+      var conhecidas = palavras([v.cargo, tituloVaga(v), v.empresa, v.local, "vaga oportunidade de do da no na em para o a rs empresa cidade município"].join(" "));
+      if (palavras(m[0]).every(function (p) { return conhecidas.indexOf(p) !== -1; })) t = t.slice(m[0].length);
+    }
+    /* "em Cidade/UF" (só quando não faz parte de uma lista de cidades) */
+    if (cidade) t = t.replace(new RegExp(",?\\s+(?:em|na cidade de|no município de)\\s+" + esc(cidade) + "(?:\\s*(?:\\/|-)\\s*[A-Z]{2})?(?![\\p{L}\\/])(?!,?\\s+(?:e|ou)\\s)", "giu"), "");
+    /* "na empresa Y" no fim de um trecho */
+    if (v.empresa) t = t.replace(new RegExp("\\s+(?:na|no)\\s+(?:empresa\\s+)?" + esc(v.empresa) + "(?=\\s*[,.;]|$)", "giu"), "");
+    t = t.replace(/\s+([,.;])/g, "$1").replace(/^[\s,;.]+/, "").trim();
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
   function opcoesPadrao(v, d) {
     var todos = listaContatos(v), ids = todos.map(function (c) { return c.id; });
     var sel = ["plataforma", "whatsapp", "email"].filter(function (i) { return ids.indexOf(i) !== -1; });
@@ -12865,7 +12888,7 @@ renderVagas();
       requisitos: d.requisitos.length > 0, beneficios: d.beneficios.length > 0, atividades: false
     };
     if (!(c.requisitos && c.beneficios) && d.atividades.length) c.atividades = true;
-    return { contatos: sel, qr: !!v.linkSistema, conteudo: c, tema: "escuro" };
+    return { contatos: sel, qr: !!v.linkSistema, conteudo: c, tema: "escuro", linhas: 4, quatroK: true };
   }
 
   /* ── utilitários de desenho ── */
@@ -13007,8 +13030,8 @@ renderVagas();
     /* título */
     var y = 190;
     ctx.fillStyle = corT; ctx.font = "700 24px " + SANS; espaco(ctx, 4); ctx.fillText("VAGA ABERTA", PX, y); espaco(ctx, 0);
-    var tam = 76, linhas;
-    for (; tam >= 50; tam -= 4) {
+    var tam = 62, linhas;
+    for (; tam >= 44; tam -= 4) {
       ctx.font = "400 " + tam + "px " + SERIF;
       linhas = quebra(ctx, tituloVaga(v), CW, 0);
       if (linhas.length <= 2) break;
@@ -13021,7 +13044,7 @@ renderVagas();
     y += (linhas.length - 1) * tam * 1.08;
 
     /* empresa */
-    y += 56;
+    y += 84;
     ctx.fillStyle = T.texto; ctx.font = "700 38px " + SANS;
     ctx.fillText(umaLinha(ctx, v.empresa, CW), PX, y);
 
@@ -13097,7 +13120,8 @@ renderVagas();
     secoes = secoes.slice(0, 2);
 
     /* descrição */
-    var descTxt = C.descricao ? d.descricao : "";
+    var descTxt = C.descricao ? semRepeticao(d.descricao, v) : "";
+    var maxDesc = +opts.linhas || 4;
     var fonteDesc = 28, lhDesc = 40;
     if (!secoes.length) {
       var cand = [38, 34, 30, 28];
@@ -13109,7 +13133,7 @@ renderVagas();
       lhDesc = Math.round(fonteDesc * 1.42);
     }
     ctx.font = "400 " + fonteDesc + "px " + SANS;
-    var minCols = secoes.length ? 50 + 34 * 5 : 0, linhasDesc = [], tentativas = secoes.length ? [4, 3, 2, 1] : [11, 8, 5];
+    var minCols = secoes.length ? 50 + 34 * 5 : 0, linhasDesc = [], tentativas = [6, 5, 4, 3, 2, 1].filter(function (n) { return n <= maxDesc; });
     for (var k = 0; k < tentativas.length; k++) {
       linhasDesc = quebra(ctx, descTxt, CW, tentativas[k]);
       if (y + linhasDesc.length * lhDesc + minCols <= footTop - 16) break;
@@ -13429,6 +13453,17 @@ renderVagas();
     dica2.textContent = "No máximo 2 listas (requisitos, atividades, benefícios) por card.";
     cur.appendChild(dica2);
 
+    titulo("Qualidade e descrição");
+    var box4k = caixa("Gerar em 4K (3072 × 3840). Desmarcado: 1080 × 1350", opts.quatroK !== false, false);
+    var selLinhas = null;
+    if (d.descricao) {
+      var lLin = document.createElement("label"); lLin.style.cssText = "display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px;";
+      selLinhas = document.createElement("select"); selLinhas.style.cssText = "background:#0f141c;color:#e8ecf4;border:1px solid #252c3a;border-radius:8px;padding:6px 8px;";
+      [3, 4, 5, 6].forEach(function (n) { var op = document.createElement("option"); op.value = n; op.textContent = n + " linhas"; selLinhas.appendChild(op); });
+      selLinhas.value = opts.linhas || 4;
+      lLin.appendChild(document.createTextNode("Descrição: no máximo")); lLin.appendChild(selLinhas); cur.appendChild(lLin);
+    }
+
     var boxLeg = {}, boxMural = null, inpMural = null;
     if (opts.canal === "whatsapp") {
       var LG = opts.leg || {};
@@ -13463,6 +13498,7 @@ renderVagas();
       todos.forEach(function (c) { if (boxContatos[c.id].checked) o.contatos.push(c.id); });
       ["salario", "horario", "descricao", "requisitos", "atividades", "beneficios"].forEach(function (k) { o.conteudo[k] = !!(boxCont[k] && boxCont[k].checked); });
       o.canal = opts.canal;
+      o.quatroK = box4k.checked; o.linhas = selLinhas ? +selLinhas.value : 4;
       if (opts.canal === "whatsapp") {
         o.leg = {};
         Object.keys(boxLeg).forEach(function (k) { o.leg[k] = !!boxLeg[k].checked; });
@@ -13684,8 +13720,9 @@ renderVagas();
     var tema = opts.tema === "claro" ? "claro" : "escuro";
     var canal = opts.canal === "whatsapp" ? "whatsapp" : "linkedin";
     var logoImg = await carregarLogo(temaDe(tema));
-    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    desenhar(cv.getContext("2d"), v, d, opts, qrOk, logoImg);
+    var cv = document.createElement("canvas"), esc = opts.quatroK === false ? 1 : ESCALA; cv.width = W * esc; cv.height = H * esc;
+    var cx = cv.getContext("2d"); cx.scale(esc, esc);
+    desenhar(cx, v, d, opts, qrOk, logoImg);
     var slug = (v.empresa + "-" + tituloVaga(v)).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     var texto = canal === "whatsapp" ? legendaWhats(v, d, opts) : legenda(v, d, opts);
     abrirPrevia(cv.toDataURL("image/png"), "card-" + canal + "-" + slug + "-" + tema + ".png", texto, function () {
@@ -13848,12 +13885,13 @@ renderVagas();
   async function pngDaVaga(v, o, qrLib, logoImg) {
     var d = dadosCard(v);
     var opts = opcoesPadrao(v, d);
-    opts.tema = o.tema;
+    opts.tema = o.tema; opts.linhas = o.linhas; opts.quatroK = o.quatroK;
     if (!o.qr) opts.qr = false;
     else if (v.linkSistema) opts.qr = true;
     if (o.soQR && v.linkSistema && opts.qr) opts.contatos = [];
-    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    desenhar(cv.getContext("2d"), v, d, opts, !!(qrLib && opts.qr && v.linkSistema), logoImg);
+    var cv = document.createElement("canvas"), esc = opts.quatroK === false ? 1 : ESCALA; cv.width = W * esc; cv.height = H * esc;
+    var cx = cv.getContext("2d"); cx.scale(esc, esc);
+    desenhar(cx, v, d, opts, !!(qrLib && opts.qr && v.linkSistema), logoImg);
     return new Promise(function (ok) { cv.toBlob(ok, "image/png"); });
   }
 
@@ -13971,6 +14009,9 @@ renderVagas();
     [["claro", "Modo claro"], ["escuro", "Modo escuro"]].forEach(function (p) { var op = document.createElement("option"); op.value = p[0]; op.textContent = p[1]; selTema.appendChild(op); });
     var cQR = check("Incluir QR code", true), cSoQR = check("Só QR code, sem contatos no rodapé", false);
     lCard.appendChild(selTema); lCard.appendChild(cQR.label); lCard.appendChild(cSoQR.label);
+    var c4k = check("Gerar em 4K", true), selLin = el("select", campoCss);
+    [3, 4, 5, 6].forEach(function (n) { var op = el("option", "", "Descrição: até " + n + " linhas"); op.value = n; selLin.appendChild(op); });
+    selLin.value = 4; lCard.appendChild(c4k.label); lCard.appendChild(selLin);
     sCard.appendChild(lCard); box.appendChild(sCard);
 
     /* opções do TXT */
@@ -13988,7 +14029,7 @@ renderVagas();
     box.appendChild(status);
 
     function opcoes() {
-      return { tema: selTema.value, qr: cQR.input.checked, soQR: cSoQR.input.checked,
+      return { quatroK: c4k.input.checked, linhas: +selLin.value, tema: selTema.value, qr: cQR.input.checked, soQR: cSoQR.input.checked,
                zap: cZap.input.checked, li: cLi.input.checked, extra: cEx.input.checked };
     }
     function pegar() {
