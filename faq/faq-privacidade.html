@@ -1315,6 +1315,87 @@ body .info-cards .info-card,body .lgpd-banner .lgpd-banner-inner,body .direitos-
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=DM+Serif+Display:ital@0;1&display=swap" />
 </head>
 <body>
+<!-- [FAQ-CLIMA] Faixa de previsão do tempo (item 20 do txt) -->
+<style id="cand-clima-css">
+#orizon-weather-bar{position:relative;z-index:50;width:100%;height:48px;background:#000;color:#fff;overflow:hidden;display:flex;align-items:center;font:500 .82rem 'DM Sans','Segoe UI',sans-serif;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+#orizon-weather-bar:active{cursor:grabbing}
+#orizon-weather-bar .ow-track{display:flex;align-items:center;flex:none;white-space:nowrap;will-change:transform}
+#orizon-weather-bar .ow-item{display:inline-flex;align-items:center;gap:.55rem;padding:0 1.6rem;height:48px;border-right:1px solid rgba(255,255,255,.18)}
+#orizon-weather-bar .ow-city{font-weight:700;color:#38bdf8}
+#orizon-weather-bar .ow-temp{font-weight:700;font-size:.95rem}
+#orizon-weather-bar .ow-mm{opacity:.75}
+#orizon-weather-bar .ow-dim{opacity:.85}
+#orizon-weather-bar .ow-msg{padding:0 1.4rem;opacity:.8}
+@media(max-width:640px){#orizon-weather-bar{height:42px;font-size:.76rem}#orizon-weather-bar .ow-item{height:42px;padding:0 1.1rem}}
+@media print{#orizon-weather-bar{display:none!important}}
+</style>
+<div id="orizon-weather-bar" role="region" aria-label="Previsão do tempo"><div class="ow-track"><span class="ow-msg">Carregando previsão do tempo…</span></div></div>
+<script id="cand-clima-js">
+(function(){
+  var CITIES=[
+    {n:'Porto Alegre',lat:-30.0346,lon:-51.2177},
+    {n:'Guaíba',lat:-30.1139,lon:-51.3253},
+    {n:'Eldorado do Sul',lat:-30.0847,lon:-51.6186},
+    {n:'Barra do Ribeiro',lat:-30.2894,lon:-51.3017},
+    {n:'Caxias do Sul',lat:-29.1678,lon:-51.1794},
+    {n:'Canoas',lat:-29.9178,lon:-51.1839}
+  ];
+  var BAR=document.getElementById('orizon-weather-bar');
+  if(!BAR) return;
+  var TRACK=BAR.querySelector('.ow-track');
+  var VEL=28; /* pixels por segundo (devagar) */
+  var half=0, pos=0, drag=false, sx=0, sp=0, last=0;
+  function wmo(c){
+    if(c===0) return ['☀️','Céu limpo'];
+    if(c===1||c===2) return ['🌤️','Parcialmente nublado'];
+    if(c===3) return ['☁️','Nublado'];
+    if(c===45||c===48) return ['🌫️','Neblina'];
+    if(c>=51&&c<=57) return ['🌦️','Garoa'];
+    if(c>=61&&c<=67) return ['🌧️','Chuva'];
+    if(c>=71&&c<=77) return ['❄️','Neve'];
+    if(c>=80&&c<=82) return ['🌦️','Pancadas de chuva'];
+    if(c===85||c===86) return ['❄️','Pancadas de neve'];
+    if(c>=95) return ['⛈️','Tempestade'];
+    return ['🌡️','—'];
+  }
+  function esc(s){return String(s).replace(/[&<>]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m];});}
+  function r(v){return Math.round(v);}
+  function item(c,d,i){
+    var cur=d.current, dl=d.daily, w=wmo(cur.weather_code);
+    return '<span class="ow-item"><span class="ow-city">'+esc(c.n)+'</span><span>'+w[0]+'</span><span class="ow-temp">'+r(cur.temperature_2m)+'°C</span>'+
+      '<span class="ow-mm">máx '+r(dl.temperature_2m_max[0])+'° / mín '+r(dl.temperature_2m_min[0])+'°</span>'+
+      '<span class="ow-dim">'+w[1]+'</span><span class="ow-dim">💨 '+r(cur.wind_speed_10m)+' km/h</span><span class="ow-dim">💧 '+r(cur.relative_humidity_2m)+'%</span></span>';
+  }
+  function render(list){
+    var html=list.join('');
+    TRACK.innerHTML=html+html; /* duplicado para o loop não ter emenda */
+    pos=0; TRACK.style.transform='translateX(0)';
+    requestAnimationFrame(function(){half=TRACK.scrollWidth/2;});
+  }
+  function load(){
+    var url='https://api.open-meteo.com/v1/forecast?latitude='+CITIES.map(function(c){return c.lat;}).join(',')+
+      '&longitude='+CITIES.map(function(c){return c.lon;}).join(',')+
+      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=America%2FSao_Paulo';
+    fetch(url).then(function(x){return x.json();}).then(function(j){
+      var arr=Array.isArray(j)?j:[j], out=[];
+      CITIES.forEach(function(c,i){ if(arr[i]&&arr[i].current) out.push(item(c,arr[i],i)); });
+      if(out.length) render(out); else throw 0;
+    }).catch(function(){ TRACK.innerHTML='<span class="ow-msg">Previsão do tempo indisponível no momento.</span>'; half=0; });
+  }
+  function tick(t){
+    if(!last) last=t; var dt=(t-last)/1000; last=t;
+    if(half>0 && !drag){ pos+=VEL*dt; if(pos>=half) pos-=half; TRACK.style.transform='translateX('+(-pos)+'px)'; }
+    requestAnimationFrame(tick);
+  }
+  BAR.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX;sp=pos;try{BAR.setPointerCapture(e.pointerId);}catch(_){}});
+  BAR.addEventListener('pointermove',function(e){ if(!drag||!half) return; pos=sp-(e.clientX-sx); pos=((pos%half)+half)%half; TRACK.style.transform='translateX('+(-pos)+'px)'; });
+  function end(){drag=false;}
+  BAR.addEventListener('pointerup',end); BAR.addEventListener('pointercancel',end); BAR.addEventListener('pointerleave',end);
+  if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) requestAnimationFrame(tick);
+  load();
+})();
+</script>
+
 <script>
   /* aplica o modo escuro no body já na abertura (antes era só depois do DOMContentLoaded) */
   if (document.documentElement.classList.contains('dark-mode')) { document.body.classList.add('dark-mode'); }
@@ -1326,8 +1407,8 @@ body .info-cards .info-card,body .lgpd-banner .lgpd-banner-inner,body .direitos-
   <nav class="hv-links"><a href="../site/servicos.html">Serviços</a><a href="../site/vagas.html">Vagas</a><a href="../site/candidato.html">Candidatos</a><a href="../site/contato.html">Contato</a></nav>
   <div class="hv-slot"><div class="hv-tools">
    <a href="../site/privacidade.html" class="hv-bt hv-voltar">Voltar</a>
-   <button type="button" class="hv-bt hv-menu" data-menu-btn onclick="toggleMenu()" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="hv-lbl">Menu</span></button>
-   <button type="button" class="hv-bt hv-tema" onclick="toggleTheme()" aria-label="Alternar tema"><span id="themeIcon">🌙</span></button>
+   <button type="button" class="hv-bt hv-menu" data-nor="1" data-menu-btn onclick="toggleMenu()" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="hv-lbl">Menu</span></button>
+   <button type="button" class="hv-bt hv-tema" data-nol="1" onclick="toggleTheme()" aria-label="Alternar tema"><span id="themeIcon">🌙</span></button>
   </div></div>
  </div>
 </div></header>
@@ -3045,7 +3126,7 @@ html body .menu-content{z-index:300!important}
 html body .menu-overlay{z-index:250!important}
 body.fs-lock .hv .hv-tools{opacity:0!important;pointer-events:none!important}
 /* ===== [VOLTAR-OCULTO-MOBILE] ===== */
-@media(max-width:768px){html body .hv-voltar,html body .hv-tools .hv-voltar{display:none!important}}
+/* [VOLTAR-MOBILE] regra que escondia o Voltar no celular removida: igual ao candidato.html */
 /* ===== [FUNDO-FICHA] fundo da página (só a página; containers mantêm a cor original) ===== */
 html:not(.dark-mode),html.pre-load:not(.dark-mode){background:#f3f5fb!important}
 html.dark-mode,html.pre-load.dark-mode{background:#05060d!important}
@@ -3154,5 +3235,385 @@ if(window.MutationObserver)new MutationObserver(m).observe(t,{childList:true,cha
 <style id="header-parado">/* header FIXO NA PAGINA (rola com o conteudo, como o servicos.html de referencia); so os botoes acompanham o scroll (position:fixed) e somem ao descer */
 html body .hv.hv{position:relative!important;top:auto!important}
 </style>
+
+<!-- [CAND-A11Y] VLibras + Acessibilidade: cópia exata do candidato.html -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var mc = document.getElementById('menuContent');
+  var anchor = document.getElementById('a11y-libras-anchor');
+  if(!mc || !anchor) return;
+  function sync(){
+    var open = mc.classList.contains('active');
+    anchor.style.display = open ? 'none' : '';
+    if(open){
+      var panel = document.getElementById('a11y-panel');
+      if(panel) panel.classList.remove('open');
+    }
+  }
+  sync();
+  new MutationObserver(sync).observe(mc, {attributes:true, attributeFilter:['class']});
+});
+</script>
+<!-- ═══ BOTÕES VLIBRAS + ACESSIBILIDADE ═══ -->
+<!-- ═══ BOTÕES VLIBRAS + ACESSIBILIDADE (aba lateral retrátil) ═══ -->
+<div id="a11y-libras-anchor">
+  <button id="libras-toggle-btn" title="VLibras: Tradutor de Libras">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 11.5V6a1.5 1.5 0 0 1 3 0v4.5"/>
+      <path d="M12 10.2V4.8a1.5 1.5 0 0 1 3 0v6.2"/>
+      <path d="M15 10.5V6.3a1.5 1.5 0 0 1 3 0v8.2c0 3.6-2.5 6.5-6.5 6.5-2.3 0-3.6-.7-4.8-2.2L3.2 14.4c-.6-.8-.4-1.9.4-2.5.7-.5 1.7-.4 2.3.2L8 14.5V8a1.5 1.5 0 0 1 3 0v3.5"/>
+    </svg>
+  </button>
+  <button id="a11y-toggle-btn" title="Acessibilidade">
+    <!-- ícone pessoa braços abertos -->
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="4" r="2.2"/><path d="M12 8c-1 0-1.8.6-2.1 1.5L7.5 15H10v7h4v-7h2.5l-2.4-5.5C13.8 8.6 13 8 12 8z"/><path d="M2 9l3.2 1.4L7 7" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M22 9l-3.2 1.4L17 7" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+  </button>
+</div>
+<div id="a11y-panel">
+  <h4>Acessibilidade</h4>
+  <div class="a11y-row">
+    <button class="a11y-btn" onclick="document.body.classList.remove('a11y-font-xl');document.body.classList.add('a11y-font-lg')">A+</button>
+    <button class="a11y-btn" onclick="document.body.classList.add('a11y-font-xl')">A++</button>
+  </div>
+  <div class="a11y-row">
+    <button class="a11y-btn" onclick="document.body.classList.toggle('a11y-high-contrast')">◐ Contraste</button>
+  </div>
+  <button class="a11y-reset" onclick="document.body.classList.remove('a11y-font-lg','a11y-font-xl','a11y-high-contrast')">↺ Restaurar recursos</button>
+</div>
+
+<style>
+  #a11y-libras-anchor{
+    position:fixed; left:0; top:234px; z-index:9998;
+    display:flex; flex-direction:column; gap:8px;
+    transform:translateX(-25px);
+    transition:transform 0.28s cubic-bezier(.22,.8,.32,1);
+    touch-action:pan-y;
+    cursor:grab;
+  }
+  #a11y-libras-anchor.a11y-anchor-open{ transform:translateX(0); cursor:default; }
+  #a11y-libras-anchor.a11y-anchor-dragging{ transition:none; cursor:grabbing; }
+  @media (max-width:640px){
+    #a11y-libras-anchor{ transform:translateX(-42px); }
+  }
+  #a11y-toggle-btn, #libras-toggle-btn{
+    position:relative;
+    width:50px; height:50px; border-radius:9px;
+    background:#1a5fb4; color:#fff; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; box-shadow:0 4px 14px rgba(0,0,0,0.35);
+    transition:transform 0.15s;
+  }
+  #a11y-toggle-btn:hover, #libras-toggle-btn:hover{ transform:scale(1.06); }
+  #a11y-libras-anchor.a11y-anchor-open #a11y-toggle-btn:hover,
+  #a11y-libras-anchor.a11y-anchor-open #libras-toggle-btn:hover{ transform:scale(1.06); }
+  #a11y-toggle-btn::after, #libras-toggle-btn::after{
+    content:''; position:absolute; right:5px; top:50%; transform:translateY(-50%);
+    width:3px; height:16px; border-radius:2px; pointer-events:none;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.6) 0 2px, transparent 2px 5px);
+  }
+  #a11y-libras-anchor.a11y-anchor-open #a11y-toggle-btn::after,
+  #a11y-libras-anchor.a11y-anchor-open #libras-toggle-btn::after{ display:none; }
+  #libras-toggle-btn svg{ width:26px; height:26px; }
+  #a11y-panel{
+    position:fixed; left:8px; top:354px; z-index:9998;
+    width:230px; background:#111827; border:1px solid rgba(0,200,255,0.3);
+    border-radius:14px; padding:0.9rem; display:none;
+    box-shadow:0 8px 28px rgba(0,0,0,0.5); font-family:inherit;
+  }
+  #a11y-panel.open{ display:block; }
+  #a11y-panel h4{ color:#fff; font-size:0.75rem; letter-spacing:0.5px; margin-bottom:0.6rem; text-transform:uppercase; }
+  #a11y-panel .a11y-row{ display:flex; gap:0.5rem; margin-bottom:0.5rem; }
+  #a11y-panel button.a11y-btn{
+    flex:1; background:rgba(0,200,255,0.08); border:1px solid rgba(0,200,255,0.3);
+    color:#fff; border-radius:8px; padding:0.5rem; font-size:0.78rem; font-weight:700;
+    cursor:pointer; transition:background 0.15s;
+  }
+  #a11y-panel button.a11y-btn:hover{ background:rgba(0,200,255,0.18); }
+  #a11y-panel button.a11y-reset{
+    width:100%; margin-top:0.3rem; background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.15); color:#ccc;
+    border-radius:8px; padding:0.5rem; font-size:0.74rem; cursor:pointer;
+  }
+  body.a11y-high-contrast{ filter:contrast(1.35) brightness(1.08); }
+  body.a11y-font-lg{ font-size:112% !important; }
+  body.a11y-font-xl{ font-size:124% !important; }
+
+  /* Host do Shadow DOM do widget real do VLibras (versão atual) */
+  #vlibras-access-wrapper{
+    display:none !important;
+  }
+  /* Fallback para versões antigas do VLibras (sem Shadow DOM) */
+  div[vw] div[vw-access-button]{
+    display:none !important;
+  }
+</style>
+
+<!-- ═══ VLIBRAS — Tradutor de Libras (Governo Federal, gratuito) ═══ -->
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper>
+    <div class="vw-plugin-top-wrapper"></div>
+  </div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>
+  new window.VLibras.Widget({
+    rootPath: 'https://vlibras.gov.br/app',
+    position: 'L'
+  });
+</script>
+
+<script>
+  (function(){
+    var meuBotao = document.getElementById('libras-toggle-btn');
+    if(!meuBotao) return;
+
+    function pegarBotaoReal(){
+      // Versão atual do VLibras: o botão real vive dentro de um Shadow DOM
+      var wrapper = document.getElementById('vlibras-access-wrapper');
+      if(wrapper && wrapper.shadowRoot){
+        var btn = wrapper.shadowRoot.getElementById('vlibras-button');
+        if(btn) return btn;
+        var anyBtn = wrapper.shadowRoot.querySelector('button');
+        if(anyBtn) return anyBtn;
+      }
+      // Fallback: versão antiga do VLibras (sem Shadow DOM)
+      return document.querySelector('div[vw] div[vw-access-button]');
+    }
+
+    meuBotao.addEventListener('click', function(){
+      var real = pegarBotaoReal();
+      if(real){
+        real.click();
+        return;
+      }
+      var tentativas = 0;
+      var espera = setInterval(function(){
+        tentativas++;
+        var r = pegarBotaoReal();
+        if(r){ clearInterval(espera); r.click(); }
+        else if(tentativas > 20){ clearInterval(espera); }
+      }, 250);
+    });
+  })();
+
+  /* ═══ CONTROLE REMOTO: força o wrapper real do VLibras a ficar
+     escondido via JavaScript direto no elemento (inline style com
+     !important), reforçando isso continuamente. Isso vence QUALQUER
+     CSS interno do widget (:host, stylesheet própria, etc.), porque
+     style inline com !important tem prioridade máxima no CSS. ═══ */
+  (function(){
+    function forcarEsconderReal(){
+      var wrapper = document.getElementById('vlibras-access-wrapper');
+      if(wrapper){
+        wrapper.style.setProperty('display', 'none', 'important');
+        wrapper.style.setProperty('visibility', 'hidden', 'important');
+        wrapper.style.setProperty('opacity', '0', 'important');
+        wrapper.style.setProperty('pointer-events', 'none', 'important');
+        wrapper.style.setProperty('position', 'fixed', 'important');
+        wrapper.style.setProperty('left', '-99999px', 'important');
+        wrapper.style.setProperty('top', '-99999px', 'important');
+        wrapper.style.setProperty('width', '0', 'important');
+        wrapper.style.setProperty('height', '0', 'important');
+      }
+      // fallback versão antiga
+      var antigo = document.querySelector('div[vw] div[vw-access-button]');
+      if(antigo){
+        antigo.style.setProperty('display', 'none', 'important');
+      }
+    }
+    forcarEsconderReal();
+    var obsAlvo = document.body;
+    var observer = new MutationObserver(forcarEsconderReal);
+    observer.observe(obsAlvo, { childList:true, subtree:true, attributes:true, attributeFilter:['style','class'] });
+    // reforço extra por garantia, mesmo sem mutação detectada
+    setInterval(forcarEsconderReal, 500);
+  })();
+
+  /* ═══ Aba lateral retrátil: os dois botões ficam com metade escondida
+     na borda esquerda da tela. Arrasta/puxa (mouse ou touch) ou toca na
+     parte visível pra revelar. Clicar fora recolhe de novo — e também
+     fecha o painel de acessibilidade se estiver aberto. ═══ */
+  (function(){
+    var anchor = document.getElementById('a11y-libras-anchor');
+    var a11yBtn = document.getElementById('a11y-toggle-btn');
+    var panel = document.getElementById('a11y-panel');
+    if(!anchor) return;
+
+    var OPEN_CLASS = 'a11y-anchor-open';
+    var DRAG_CLASS = 'a11y-anchor-dragging';
+    var VISIBLE_X = 0;
+    function hiddenX(){ return window.matchMedia('(max-width:640px)').matches ? -42 : -25; }
+    var dragging = false, moved = false, startX = 0, baseX = hiddenX(), curHiddenX = hiddenX(), suppressClick = false;
+
+    function isOpen(){ return anchor.classList.contains(OPEN_CLASS); }
+    function openAnchor(){ anchor.classList.add(OPEN_CLASS); anchor.style.transform = ''; }
+    function closeAnchor(){
+      anchor.classList.remove(OPEN_CLASS);
+      anchor.style.transform = '';
+      if(panel) panel.classList.remove('open');
+    }
+
+    function onPointerDown(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true; moved = false;
+      curHiddenX = hiddenX();
+      startX = e.clientX;
+      baseX = isOpen() ? VISIBLE_X : curHiddenX;
+      anchor.classList.add(DRAG_CLASS);
+    }
+    function onPointerMove(e){
+      if(!dragging) return;
+      var dx = e.clientX - startX;
+      if(Math.abs(dx) > 4) moved = true;
+      var next = baseX + dx;
+      if(next > VISIBLE_X) next = VISIBLE_X;
+      if(next < curHiddenX) next = curHiddenX;
+      anchor.style.transform = 'translateX(' + next + 'px)';
+    }
+    function onPointerUp(e){
+      if(!dragging) return;
+      dragging = false;
+      anchor.classList.remove(DRAG_CLASS);
+      if(moved){
+        var dx = e.clientX - startX;
+        var endedOpen = (baseX + dx) > (curHiddenX / 2);
+        if(endedOpen){ openAnchor(); } else { closeAnchor(); }
+        suppressClick = true;
+      }
+    }
+
+    anchor.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
+    // Intercepta o clique antes dos botões internos: com a aba fechada,
+    // o primeiro toque só revela — não aciona VLibras nem o painel.
+    anchor.addEventListener('click', function(e){
+      if(suppressClick){ suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
+      if(!isOpen()){ e.preventDefault(); e.stopPropagation(); openAnchor(); }
+    }, true);
+
+    if(a11yBtn){
+      a11yBtn.addEventListener('click', function(){
+        if(panel) panel.classList.toggle('open');
+      });
+    }
+
+    // Clique fora recolhe a aba e fecha o painel de acessibilidade
+    document.addEventListener('click', function(e){
+      if(panel && panel.classList.contains('open') && !panel.contains(e.target) && !anchor.contains(e.target)){
+        panel.classList.remove('open');
+      }
+      if(isOpen() && !anchor.contains(e.target) && (!panel || !panel.contains(e.target))){
+        closeAnchor();
+      }
+    });
+  })();
+
+  /* Posiciona os botões (VLibras + Acessibilidade) sempre logo abaixo do
+     header de verdade — mede a altura real renderizada em vez de "chutar"
+     um valor fixo, então funciona certinho em qualquer tela/zoom. */
+  (function(){
+    function posicionar(){
+      var header = document.querySelector('.hv') || document.querySelector('.header');
+      var anchor = document.getElementById('a11y-libras-anchor');
+      var a11yPanel = document.getElementById('a11y-panel');
+      if(!header) return;
+      var scrollY = window.scrollY || window.pageYOffset || 0;
+      var headerBottom = header.getBoundingClientRect().bottom + scrollY;
+      var gap = 12;
+      var t = headerBottom + gap;
+      t = Math.max(120, Math.min(t, window.innerHeight - 190)); /* nunca fora da tela */
+      if(anchor) anchor.style.top = t + 'px';
+      if(a11yPanel) a11yPanel.style.top = (t + 120) + 'px';
+    }
+    posicionar();
+    window.addEventListener('load', posicionar);
+    window.addEventListener('resize', posicionar);
+    window.addEventListener('orientationchange', posicionar);
+    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(posicionar); }
+  })();
+</script>
+
+<!-- [BOTOES-ENTRELACADOS] cópia exata do candidato.html -->
+<style id="botoes-entrelacados">
+/* [BOTOES-ENTRELACADOS] Voltar/Menu/Tema do header no formato "gancho" (um por cima, outro por baixo, mesma linha). Voltar e Menu entrelacados; Menu (lado direito) e Tema (lado esquerdo) retos, sem gancho, em todos os tamanhos. Celular (ate 480px): botoes um pouco menores que no desktop (42px, fonte .84rem). Os 3 botoes (Voltar, Menu, Tema) aparecem tambem no celular. O desenho vem de um SVG por botao (JS no fim do arquivo). Para desativar, apague este bloco, o script id="botoes-entrelacados-js" e os atributos data-nor / data-nol dos botoes Menu e Tema. */
+:root{--hk-o:26px;--hk-g:4px;--hk-pad:22px;--hk-ext:10px}
+@media(max-width:768px){:root{--hk-pad:16px}}
+@media(max-width:480px){:root{--hk-o:20px;--hk-g:3px;--hk-pad:14px;--hk-ext:8px}}
+@media(max-width:340px){:root{--hk-o:18px;--hk-pad:11px;--hk-ext:6px}}
+html body .hv.hv .hv-tools{gap:0!important}
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt{position:relative;isolation:isolate;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;padding:0 var(--hk-pad)!important;-webkit-tap-highlight-color:transparent}
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt:hover{background:transparent!important;box-shadow:none!important}
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt.hv-tema{width:auto!important}
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt.hasL{padding-left:calc(var(--hk-o) + var(--hk-ext))!important}
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt.hasR{padding-right:calc(var(--hk-o) + var(--hk-ext))!important}
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt:active{transform:translateY(1px)}
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt > svg.hk{display:block!important;position:absolute!important;left:0;top:0;width:100%!important;height:100%!important;z-index:-1;overflow:visible;pointer-events:none}
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt > svg.hk path{pointer-events:auto;stroke-width:2;transition:fill .2s}
+html:not(.dark-mode) body .hv .hv-bt > svg.hk path{fill:rgba(0,0,0,.45);stroke:rgba(255,255,255,.85)}
+html:not(.dark-mode) body .hv .hv-bt:hover > svg.hk path{fill:rgba(30,64,175,.75)}
+html.dark-mode body .hv .hv-bt > svg.hk{filter:drop-shadow(0 0 6px rgba(0,200,255,.35))}
+html.dark-mode body .hv .hv-bt > svg.hk path{fill:#0a0a0a;stroke:#00c8ff}
+html.dark-mode body .hv .hv-bt:hover > svg.hk path{fill:#10242d}
+html body .hv .hv-bt:focus-visible > svg.hk path{stroke-width:3}
+/* celular pequeno (ate 480px): botoes menores */
+@media(max-width:480px){
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt{height:42px!important;font-size:.84rem!important;gap:.3rem!important}
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt.hv-tema{font-size:1.05rem!important}
+.hv-slot{min-height:42px}
+}
+@media(max-width:340px){
+html body .hv.hv.hv .hv-bt.hv-bt.hv-bt{height:38px!important;font-size:.74rem!important}
+.hv-slot{min-height:38px}
+}
+</style>
+<script id="botoes-entrelacados-js">
+(function(){
+  var tools=document.querySelector('.hv-tools');if(!tools)return;
+  var btns=[].slice.call(tools.querySelectorAll('.hv-bt')),NS='http://www.w3.org/2000/svg';
+  var mq=window.matchMedia('(max-width:480px)');
+  function px(v){return parseFloat(v)||0}
+  function vis(b){return getComputedStyle(b).display!=='none'}
+  function build(btn,i,n){
+    var cs=getComputedStyle(document.documentElement),o=px(cs.getPropertyValue('--hk-o')),g=px(cs.getPropertyValue('--hk-g'));
+    var w=btn.offsetWidth,h=btn.offsetHeight,s=1;if(!w||!h)return;
+    var hasL=btn.classList.contains('hasL'),hasR=btn.classList.contains('hasR');
+    var ymt=h/2-g/2,ymb=h/2+g/2,rl=(ymt-s)/2,ri=6;
+    var xlt=hasL?s+o:s,xrt=w-s,xrb=hasR?w-s-o:w-s;
+    var rTL=hasL?10:(i===0?24:14), rBL=hasL?rl:(i===0?6:14), rTR=hasR?rl:(i===n-1?24:14), rBR=hasR?10:(i===n-1?6:14);
+    var d='M'+(xlt+rTL)+' '+s+' H'+(xrt-rTR)+' A'+rTR+' '+rTR+' 0 0 1 '+xrt+' '+(s+rTR);
+    if(hasR){d+=' V'+(ymt-rl)+' A'+rl+' '+rl+' 0 0 1 '+(xrt-rl)+' '+ymt+' H'+(xrb+ri)+' A'+ri+' '+ri+' 0 0 0 '+xrb+' '+(ymt+ri)+' V'+(h-s-rBR)+' A'+rBR+' '+rBR+' 0 0 1 '+(xrb-rBR)+' '+(h-s)}
+    else{d+=' V'+(h-s-rBR)+' A'+rBR+' '+rBR+' 0 0 1 '+(xrt-rBR)+' '+(h-s)}
+    d+=' H'+(s+rBL)+' A'+rBL+' '+rBL+' 0 0 1 '+s+' '+(h-s-rBL);
+    if(hasL){d+=' V'+(ymb+rl)+' A'+rl+' '+rl+' 0 0 1 '+(s+rl)+' '+ymb+' H'+(xlt-ri)+' A'+ri+' '+ri+' 0 0 0 '+xlt+' '+(ymb-ri)+' V'+(s+rTL)+' A'+rTL+' '+rTL+' 0 0 1 '+(xlt+rTL)+' '+s+' Z'}
+    else{d+=' V'+(s+rTL)+' A'+rTL+' '+rTL+' 0 0 1 '+(xlt+rTL)+' '+s+' Z'}
+    var svg=null,k=btn.children;for(var j=0;j<k.length;j++){if(k[j].classList&&k[j].classList.contains('hk')){svg=k[j];break}}
+    if(!svg){svg=document.createElementNS(NS,'svg');svg.setAttribute('class','hk');svg.setAttribute('aria-hidden','true');svg.appendChild(document.createElementNS(NS,'path'));btn.insertBefore(svg,btn.firstChild)}
+    svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('preserveAspectRatio','none');
+    svg.firstChild.setAttribute('d',d);
+  }
+  var busy=false;
+  function all(){
+    if(busy)return;busy=true;
+    var o=px(getComputedStyle(document.documentElement).getPropertyValue('--hk-o')),g=px(getComputedStyle(document.documentElement).getPropertyValue('--hk-g'));
+    var v=btns.filter(vis),n=v.length;
+    v.forEach(function(b,i){
+      var hasL=i>0&&!b.dataset.nol,hasR=i<n-1&&!b.dataset.nor;
+      b.classList.toggle('hasL',hasL);b.classList.toggle('hasR',hasR);
+      b.style.marginLeft=i===0?'0':(hasL?(-(o-g))+'px':'6px');
+    });
+    v.forEach(function(b,i){build(b,i,n)});
+    busy=false;
+  }
+  all();
+  window.addEventListener('load',all);window.addEventListener('resize',all);window.addEventListener('orientationchange',all);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(all);
+  setTimeout(all,400);setTimeout(all,1500);
+  if(window.ResizeObserver)btns.forEach(function(b){new ResizeObserver(all).observe(b)});
+})();
+</script>
 </body>
 </html>
