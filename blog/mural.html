@@ -989,6 +989,10 @@
       .vaga-meta span:first-child{flex:0 1 auto;min-width:0;}
     }
     @media(max-width:400px){.vaga-meta{gap:5px;}.vaga-meta span{padding:5px 8px;font-size:11.5px;gap:4px;}}
+    /* Pill da área (segmento) no mobile: compacto e SEMPRE em uma única linha */
+    @media(max-width:768px){.vaga-top .vaga-area-chip{max-width:none;flex:0 0 auto;white-space:nowrap;text-align:center;font-size:8.5px;line-height:1.2;letter-spacing:0;text-indent:0;padding:3px 7px;border-width:1px;border-radius:10px;}}
+    .vaga-area-chip .area-curta{display:none;}
+    @media(max-width:768px){.vaga-area-chip.pill-curto .area-full{display:none;}.vaga-area-chip.pill-curto .area-curta{display:inline;}}
     /* AVISO IMPORTANTE — espaço igual acima e abaixo do tópico: (card do topo -> ícone) = (texto -> filtros).
        O toolbar já tem 26px de padding-top, então o painel compensa na parte de baixo. Não somar padding no .aviso-strip. */
     .aviso-strip{padding:0;}
@@ -1706,6 +1710,11 @@ document.getElementById('mobile-toggle')?.addEventListener('click', () => docume
    importa se é uma conversa nova, outro modelo de IA, ou se parece
    um pedido simples. Regra não seguida = card errado no ar. ⚠️
    ══════════════════════════════════════════════════════════════════
+   17. PILL DA ÁREA NO MOBILE (função `ajustarPills`): sempre em UMA linha.
+       Mede o nome COMPLETO: se ocupar até 40% da largura do topo do card,
+       mostra completo (ex.: "Serviços Gerais"); se passar, usa a palavra
+       única de `areaCurta`. Área nova: cadastrar em `areaLabels`,
+       `areaColors` e `areaCurta`. Não fixar a versão curta em todos.
    16. CONTATOS FORA DA DESCRIÇÃO: telefone, WhatsApp com número, e-mail e
        links NUNCA entram em `descricao`; vão nos campos próprios
        (`whatsapp`, `telefone`, `email`, `linkSistema`).
@@ -1845,8 +1854,8 @@ document.getElementById('mobile-toggle')?.addEventListener('click', () => docume
    ══════════════════════════════════════════════════════════════════ */
 const vagas = [
   {
-    empresa: "Volpato Alarmes Monitorados",
-    cargo: "Agente de Atendimento de Ocorrências",
+    empresa: "Volpato",
+    cargo: "Agente de Atendimento",
     area: "seguranca-patrimonial",
     local: "Guaíba/RS",
     tipo: "CLT",
@@ -1854,8 +1863,8 @@ const vagas = [
     linkSistema: "",
     email: "",
     whatsapp: "5551980332125",
-    mensagemWhats: "Olá! Vi a vaga de Agente de Atendimento de Ocorrências no mural e gostaria de enviar meu currículo. Região de interesse: Guaíba.",
-    descricao: "Vaga de Agente de Atendimento de Ocorrências na Volpato Alarmes Monitorados, em Guaíba/RS, em escala 12x36. Enviar o currículo em PDF informando a região de interesse.",
+    mensagemWhats: "Olá! Vi a vaga de Agente de Atendimento no mural e gostaria de enviar meu currículo. Região de interesse: Guaíba.",
+    descricao: "Vaga de Agente de Atendimento na Volpato, em Guaíba/RS, em escala 12x36. Enviar o currículo em PDF informando a região de interesse.",
     atividades: [
       "Atender ocorrências da central de monitoramento",
       "Fazer rondas em clientes",
@@ -1901,7 +1910,7 @@ const vagas = [
     linkedin: "https://www.linkedin.com/company/subwaybrasil/"
   },
   {
-    empresa: "Sine Eldorado do Sul (Emprega Eldorado / Secretaria Municipal do Trabalho e do Desenvolvimento Profissional)",
+    empresa: "Sine",
     cargo: "Frentista",
     area: "atendimento",
     local: "Eldorado do Sul/RS",
@@ -9877,6 +9886,11 @@ const areaLabels = {
   "estagio-geral": "Estágio Geral"
 };
 
+// Nome do segmento com 1 palavra, usado no pill do card no mobile
+const areaCurta = {
+  "administrativo":"Administrativo","gestao-lideranca":"Gestão","financeiro":"Financeiro","contabil-fiscal":"Contábil","compras":"Compras","rh":"RH","juridico":"Jurídico","planejamento-pcp":"PCP","qualidade":"Qualidade","ti-dev":"TI","dados-bi":"Dados","seguranca-informacao":"Cibersegurança","marketing":"Marketing","comercial":"Comercial","vendas":"Vendas","varejo-operacoes":"Loja","atendimento":"Atendimento","producao":"Produção","logistica":"Logística","manutencao":"Manutenção","engenharia":"Engenharia","construcao-civil":"Construção","seguranca-patrimonial":"Segurança","transporte-motorista":"Transporte","gastronomia":"Gastronomia","limpeza-conservacao":"Limpeza","educacao":"Educação","saude":"Saúde","meio-ambiente-agro":"Agro","servicos-gerais":"Serviços","estagio-geral":"Estágio","estagio":"Estágio"
+};
+
 const areaColors = {
   "administrativo": "#3b82f6",
   "gestao-lideranca": "#2563eb",
@@ -10662,7 +10676,7 @@ function renderVagas() {
             <div class="vaga-titulo">${escapeHtml(tituloVaga(v))}</div>
             <div class="vaga-empresa">${escapeHtml(v.empresa)}</div>
           </div>
-          <span class="vaga-area-chip" style="--area-color:${corArea}">${escapeHtml(areaLabel)}</span>
+          <span class="vaga-area-chip" style="--area-color:${corArea}"><span class="area-full">${escapeHtml(areaLabel)}</span><span class="area-curta">${escapeHtml(areaCurta[v.area] || String(areaLabel).split(" ")[0])}</span></span>
         </div>
         ${numVagasHtml}
         <div class="vaga-meta">
@@ -12935,6 +12949,28 @@ renderVagas();
   var fechar=document.getElementById('mobile-close');
   if(fechar) fechar.addEventListener('click',function(){ itens.forEach(function(o){ o.open=false; }); });
   menu.querySelectorAll('a[href^="mailto:"], a[target="_blank"]').forEach(function(a){ a.addEventListener('click',function(){ menu.classList.remove('open'); }); });
+})();
+</script>
+<script>
+/* Pill da área no mobile: nome completo se couber, 1 palavra se não couber (regra 17) */
+(function ajustarPills(){
+  function medir(topo){
+    var chip = topo.querySelector('.vaga-area-chip');
+    if (!chip || !topo.clientWidth) return;
+    chip.classList.remove('pill-curto');
+    if (window.matchMedia('(max-width:768px)').matches && chip.offsetWidth > topo.clientWidth * 0.40) chip.classList.add('pill-curto');
+  }
+  /* o ResizeObserver também dispara quando um card oculto passa a aparecer */
+  var ro = new ResizeObserver(function(es){ es.forEach(function(e){ medir(e.target); }); });
+  var vistos = new WeakSet();
+  function observar(){
+    document.querySelectorAll('.vaga-top').forEach(function(t){
+      if (!vistos.has(t)) { vistos.add(t); ro.observe(t); }
+    });
+  }
+  observar();
+  new MutationObserver(observar).observe(document.body, {childList:true, subtree:true});
+  if (document.fonts) document.fonts.ready.then(function(){ document.querySelectorAll('.vaga-top').forEach(medir); });
 })();
 </script>
 </body>
