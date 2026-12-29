@@ -1715,6 +1715,8 @@ document.getElementById('mobile-toggle')?.addEventListener('click', () => docume
        mostra completo (ex.: "Serviços Gerais"); se passar, usa a palavra
        única de `areaCurta`. Área nova: cadastrar em `areaLabels`,
        `areaColors` e `areaCurta`. Não fixar a versão curta em todos.
+       O pill fica SEMPRE centralizado na altura do nome da vaga
+       (`.vaga-titulo`), no mobile e no desktop.
    16. CONTATOS FORA DA DESCRIÇÃO: telefone, WhatsApp com número, e-mail e
        links NUNCA entram em `descricao`; vão nos campos próprios
        (`whatsapp`, `telefone`, `email`, `linkSistema`).
@@ -12959,6 +12961,14 @@ renderVagas();
     if (!chip || !topo.clientWidth) return;
     chip.classList.remove('pill-curto');
     if (window.matchMedia('(max-width:768px)').matches && chip.offsetWidth > topo.clientWidth * 0.40) chip.classList.add('pill-curto');
+    /* centraliza o pill na altura do nome da vaga (não do bloco nome + empresa) */
+    var titulo = topo.querySelector('.vaga-titulo');
+    if (titulo) {
+      chip.style.alignSelf = 'flex-start';
+      chip.style.marginTop = '0px';
+      var t = titulo.getBoundingClientRect(), c = chip.getBoundingClientRect();
+      chip.style.marginTop = ((t.top + t.height / 2) - (c.top + c.height / 2)) + 'px';
+    }
   }
   /* o ResizeObserver também dispara quando um card oculto passa a aparecer */
   var ro = new ResizeObserver(function(es){ es.forEach(function(e){ medir(e.target); }); });
